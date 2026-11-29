@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SubGuard — AI 代充防骗排雷 & 反三角诈骗风控工作台</title>
-  <meta name="description" content="开源、零后端、纯本地运行的 AI 订阅代充防骗工具：30 秒下单排雷、防双向删除本地交易存证与翻车提醒、卖家反三角诈骗水印收款码生成器。同时提供 Taku OS / Codex / Claude Code 开源 Skill。" />
+  <title>SubGuard — AI 代充防骗实查、被骗紧急止损 & 反三角诈骗工作台</title>
+  <meta name="description" content="接入 Taku Site 原生 SerpAPI 实时全网查代充曝光 + 聊天记录自动排雷 + 已被骗 5 分钟止损自救决策树 + 防删存证 + 卖家反三角诈骗水印收款码。" />
   <style>
     :root {
       --bg: #f6f5f0;
@@ -30,34 +30,36 @@
     }
 
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
       background: var(--bg);
       color: var(--ink);
       font-family: var(--sans);
-      line-height: 1.6;
+      line-height: 1.62;
       -webkit-font-smoothing: antialiased;
     }
 
-    .container {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 28px 18px 64px;
-    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 26px 18px 64px; }
 
     header.hero {
       border-bottom: 1px solid var(--border-strong);
-      padding-bottom: 22px;
-      margin-bottom: 24px;
+      padding-bottom: 20px;
+      margin-bottom: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
     }
+
+    .hero-main { max-width: 760px; }
 
     .eyebrow {
       display: inline-flex;
       align-items: center;
       gap: 8px;
       font-family: var(--mono);
-      font-size: 12px;
+      font-size: 11.5px;
       letter-spacing: 0.04em;
       text-transform: uppercase;
       color: var(--ink-muted);
@@ -65,45 +67,23 @@
       border: 1px solid var(--border);
       padding: 4px 10px;
       border-radius: 999px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--green);
-      display: inline-block;
-    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); display: inline-block; }
 
-    h1 {
-      margin: 0 0 8px;
-      font-size: clamp(24px, 4vw, 34px);
-      line-height: 1.2;
-      letter-spacing: -0.02em;
-    }
+    h1 { margin: 0 0 8px; font-size: clamp(23px, 3.6vw, 32px); line-height: 1.22; letter-spacing: -0.02em; }
+    .subtitle { margin: 0; color: var(--ink-muted); font-size: 14.5px; }
 
-    .subtitle {
-      margin: 0;
-      color: var(--ink-muted);
-      font-size: 15px;
-      max-width: 760px;
-    }
-
-    .privacy-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px 18px;
-      margin-top: 14px;
+    .auth-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      min-width: 240px;
       font-size: 12.5px;
-      color: var(--ink-muted);
     }
-
-    .privacy-strip span {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .auth-status { color: var(--ink-muted); margin-bottom: 8px; }
 
     .tabs {
       display: grid;
@@ -120,42 +100,17 @@
       padding: 13px 14px;
       text-align: left;
       cursor: pointer;
-      transition: border-color 0.15s ease, transform 0.12s ease, background 0.15s ease;
       color: var(--ink);
     }
-
-    .tab-btn:hover {
-      border-color: var(--border-strong);
-    }
-
-    .tab-btn.active {
-      background: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
-    }
-
-    .tab-btn .tab-title {
-      display: block;
-      font-weight: 700;
-      font-size: 14.5px;
-      margin-bottom: 2px;
-    }
-
-    .tab-btn .tab-desc {
-      display: block;
-      font-size: 12px;
-      opacity: 0.78;
-    }
+    .tab-btn:hover { border-color: var(--border-strong); }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tab-btn .tab-title { display: block; font-weight: 700; font-size: 14px; margin-bottom: 2px; }
+    .tab-btn .tab-desc { display: block; font-size: 11.8px; opacity: 0.78; }
 
     .panel { display: none; }
     .panel.active { display: block; }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1.05fr 0.95fr;
-      gap: 18px;
-      align-items: start;
-    }
+    .grid-2 { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 18px; align-items: start; }
 
     .card {
       background: var(--surface);
@@ -164,26 +119,11 @@
       padding: 20px;
       margin-bottom: 16px;
     }
+    .card h2 { margin: 0 0 6px; font-size: 17px; letter-spacing: -0.01em; }
+    .card h3 { margin: 14px 0 6px; font-size: 15px; }
+    .hint { margin: 0 0 14px; font-size: 13px; color: var(--ink-muted); }
 
-    .card h2 {
-      margin: 0 0 6px;
-      font-size: 17px;
-      letter-spacing: -0.01em;
-    }
-
-    .card .hint {
-      margin: 0 0 14px;
-      font-size: 13px;
-      color: var(--ink-muted);
-    }
-
-    .preset-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-
+    .preset-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
     .preset-btn {
       border: 1px solid var(--border-strong);
       background: var(--surface-muted);
@@ -193,34 +133,14 @@
       border-radius: 8px;
       cursor: pointer;
     }
+    .preset-btn:hover { background: #e8e5dc; }
+    .preset-btn.active-pill { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-    .preset-btn:hover {
-      background: #e8e5dc;
-    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 5px; }
 
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-
-    .field {
-      margin-bottom: 12px;
-    }
-
-    .field label {
-      display: block;
-      font-size: 12.5px;
-      font-weight: 600;
-      margin-bottom: 5px;
-      color: var(--ink);
-    }
-
-    input[type="text"],
-    input[type="number"],
-    select,
-    textarea {
+    input[type="text"], input[type="number"], select, textarea {
       width: 100%;
       padding: 9px 11px;
       border: 1px solid var(--border-strong);
@@ -228,60 +148,18 @@
       font-size: 14px;
       font-family: var(--sans);
       color: var(--ink);
-      background: #ffffff;
+      background: #fff;
     }
+    textarea { resize: vertical; min-height: 92px; }
+    input:focus, select:focus, textarea:focus { outline: 2px solid #18181b22; border-color: var(--accent); }
 
-    textarea { resize: vertical; min-height: 76px; }
-
-    input:focus, select:focus, textarea:focus {
-      outline: 2px solid #18181b22;
-      border-color: var(--accent);
-    }
-
-    .flags-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .flag-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 12.5px;
-      line-height: 1.4;
-      cursor: pointer;
-      user-select: none;
-      background: #fcfbf9;
-    }
-
-    .flag-item input {
-      margin-top: 2px;
-      flex-shrink: 0;
-    }
-
-    .flag-item.checked {
-      border-color: var(--red-border);
-      background: var(--red-bg);
-    }
-
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 12px;
-    }
-
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .btn {
       appearance: none;
       border: 1px solid var(--accent);
       background: var(--accent);
-      color: #ffffff;
-      font-size: 13.5px;
+      color: #fff;
+      font-size: 13px;
       font-weight: 600;
       padding: 9px 14px;
       border-radius: 8px;
@@ -291,82 +169,19 @@
       align-items: center;
       gap: 6px;
     }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn.secondary { background: var(--surface); color: var(--ink); border-color: var(--border-strong); }
+    .btn.secondary:hover { background: var(--surface-muted); }
+    .btn.red-btn { background: var(--red); border-color: var(--red); }
 
-    .btn:hover { opacity: 0.92; }
+    .verdict-box { border-radius: 10px; padding: 15px; border: 1px solid var(--border); margin-bottom: 14px; }
+    .verdict-box.RED { background: var(--red-bg); border-color: var(--red-border); color: #7f1420; }
+    .verdict-box.YELLOW { background: var(--amber-bg); border-color: var(--amber-border); color: #7c3807; }
+    .verdict-box.GREEN { background: var(--green-bg); border-color: var(--green-border); color: #0b524d; }
 
-    .btn.secondary {
-      background: var(--surface);
-      color: var(--ink);
-      border-color: var(--border-strong);
-    }
-
-    .btn.secondary:hover {
-      background: var(--surface-muted);
-    }
-
-    .btn.danger {
-      background: var(--red);
-      border-color: var(--red);
-    }
-
-    .verdict-box {
-      border-radius: 10px;
-      padding: 16px;
-      border: 1px solid var(--border);
-      margin-bottom: 14px;
-    }
-
-    .verdict-box.RED {
-      background: var(--red-bg);
-      border-color: var(--red-border);
-      color: #7f1420;
-    }
-
-    .verdict-box.YELLOW {
-      background: var(--amber-bg);
-      border-color: var(--amber-border);
-      color: #7c3807;
-    }
-
-    .verdict-box.GREEN {
-      background: var(--green-bg);
-      border-color: var(--green-border);
-      color: #0b524d;
-    }
-
-    .score-header {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 6px;
-    }
-
-    .badge {
-      font-family: var(--mono);
-      font-size: 12px;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 999px;
-      border: 1px solid currentColor;
-    }
-
-    .score-num {
-      font-family: var(--mono);
-      font-size: 28px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
-    .signal-list, .question-list {
-      margin: 8px 0 0;
-      padding-left: 18px;
-      font-size: 13.5px;
-    }
-
-    .signal-list li, .question-list li {
-      margin-bottom: 6px;
-    }
+    .score-header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+    .badge { font-family: var(--mono); font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; border: 1px solid currentColor; }
+    .score-num { font-family: var(--mono); font-size: 26px; font-weight: 800; }
 
     .section-label {
       font-family: var(--mono);
@@ -378,200 +193,171 @@
       font-weight: 700;
     }
 
-    .search-links {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 8px;
-    }
+    .signal-list, .question-list { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
+    .signal-list li, .question-list li { margin-bottom: 6px; }
 
-    .search-links a {
-      display: block;
-      text-decoration: none;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--ink);
-      background: var(--surface-muted);
+    .serp-box {
       border: 1px solid var(--border);
-      padding: 8px 10px;
-      border-radius: 8px;
-      text-align: center;
+      background: #fcfbf9;
+      border-radius: 10px;
+      padding: 13px;
+      margin-top: 10px;
     }
+    .serp-item {
+      border-bottom: 1px solid var(--border);
+      padding: 9px 0;
+    }
+    .serp-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .serp-item a { color: #0f4c81; font-weight: 600; font-size: 13.5px; text-decoration: none; }
+    .serp-item a:hover { text-decoration: underline; }
+    .serp-snippet { font-size: 12.5px; color: var(--ink-muted); margin-top: 3px; }
 
-    .search-links a:hover {
-      border-color: var(--accent);
+    .search-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .search-links a {
+      display: block; text-decoration: none; font-size: 12.5px; font-weight: 600;
+      color: var(--ink); background: var(--surface-muted); border: 1px solid var(--border);
+      padding: 8px 10px; border-radius: 8px; text-align: center;
     }
+    .search-links a:hover { border-color: var(--accent); }
+
+    .step-card {
+      border-left: 3px solid var(--accent);
+      background: #fcfbf9;
+      padding: 11px 14px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 10px;
+      font-size: 13.5px;
+    }
+    .step-card.warn { border-left-color: var(--red); background: var(--red-bg); color: #7f1420; }
+    .step-title { font-weight: 700; margin-bottom: 3px; }
 
     .disclaimer {
-      margin-top: 12px;
-      padding: 10px 12px;
-      background: var(--surface-muted);
-      border-radius: 8px;
-      font-size: 12px;
-      color: var(--ink-muted);
+      margin-top: 12px; padding: 10px 12px; background: var(--surface-muted);
+      border-radius: 8px; font-size: 12px; color: var(--ink-muted);
     }
 
-    .receipt-item {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 12px;
-      background: #fcfbf9;
-    }
+    .receipt-item { border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 12px; background: #fcfbf9; }
+    .receipt-meta { font-family: var(--mono); font-size: 11.5px; color: var(--ink-muted); word-break: break-all; margin-bottom: 6px; }
 
-    .receipt-meta {
-      font-family: var(--mono);
-      font-size: 11.5px;
-      color: var(--ink-muted);
-      word-break: break-all;
-      margin-bottom: 6px;
-    }
-
-    .canvas-wrap {
-      background: var(--surface-muted);
-      border: 1px dashed var(--border-strong);
-      border-radius: 10px;
-      padding: 14px;
-      text-align: center;
-    }
-
-    #qrCanvas {
-      max-width: 100%;
-      height: auto;
-      border-radius: 8px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-      background: #fff;
-    }
+    .canvas-wrap { background: var(--surface-muted); border: 1px dashed var(--border-strong); border-radius: 10px; padding: 14px; text-align: center; }
+    #qrCanvas { max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); background: #fff; }
 
     .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: var(--accent);
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 8px;
-      font-size: 13px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
-      z-index: 99;
+      position: fixed; bottom: 20px; right: 20px; background: var(--accent); color: #fff;
+      padding: 10px 16px; border-radius: 8px; font-size: 13px; opacity: 0; pointer-events: none;
+      transition: opacity 0.2s ease; z-index: 99;
     }
-
     .toast.show { opacity: 1; }
 
     footer {
-      margin-top: 34px;
-      padding-top: 18px;
-      border-top: 1px solid var(--border);
-      font-size: 12.5px;
-      color: var(--ink-muted);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 10px;
+      margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--border);
+      font-size: 12.5px; color: var(--ink-muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
     }
-
     footer a { color: var(--ink); }
 
-    @media (max-width: 860px) {
-      .grid-2, .tabs, .form-row, .flags-grid, .search-links {
-        grid-template-columns: 1fr;
-      }
+    @media (max-width: 880px) {
+      .grid-2, .tabs, .form-row, .search-links { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <div class="container">
     <header class="hero">
-      <div class="eyebrow"><span class="dot"></span> SUBGUARD ON TAKU · TAKU SITE + TAKU OS PLUGIN</div>
-      <h1>AI 代充防骗排雷 &amp; 反三角诈骗工作台</h1>
-      <p class="subtitle">
-        针对近期 AI 订阅圈高发的「杀猪低价单、假卡网删记录、克扣退款」以及商家侧「二维码三角诈骗（借壳跑分封支付宝）」，提供一套 100% 纯本地运行的免费排雷、存证与防借壳工具。
-      </p>
-      <div class="privacy-strip">
-        <span>✓ 纯浏览器本地计算，不上传收款码与聊天内容</span>
-        <span>✓ 仅做公开规则核验与时间线留痕，不下法律定罪结论</span>
-        <span>✓ 配套开源 Skill 支持 Taku OS / Codex / Claude Code</span>
+      <div class="hero-main">
+        <div class="eyebrow"><span class="dot"></span> SUBGUARD ON TAKU · SERPAPI LIVE SEARCH + EMERGENCY RECOVERY</div>
+        <h1>AI 代充防骗实查 &amp; 被骗 5 分钟止损工作台</h1>
+        <p class="subtitle">
+          下单前不用瞎猜：贴入对方账号/卡网或聊天记录，直接调 <strong>Taku 原生 SerpAPI</strong> 实时搜全网曝光帖并自动标红高危套路；如果不幸已经被骗（含卖家三角诈骗封支付宝），直接切到 Tab 2 按步骤紧急止损。
+        </p>
+      </div>
+      <div class="auth-bar">
+        <div id="takuAuthStatus" class="auth-status">Taku 账号：检查登录状态中…</div>
+        <div class="btn-row" style="margin-top:0;">
+          <button id="takuSignInBtn" class="btn" style="padding:6px 11px; font-size:12px;">登录 Taku 开启实时搜索</button>
+          <button id="takuSignOutBtn" class="btn secondary" style="padding:6px 11px; font-size:12px; display:none;">退出</button>
+        </div>
       </div>
     </header>
 
     <nav class="tabs" role="tablist">
       <button class="tab-btn active" data-tab="buyer" role="tab" aria-selected="true">
-        <span class="tab-title">1. 下单前 30 秒排雷（买家）</span>
-        <span class="tab-desc">核成本红线 · 扫 12 条骗局特征 · 搜全网曝光</span>
+        <span class="tab-title">1. 下单前查曝光 + 聊天原话扫描</span>
+        <span class="tab-desc">Taku SerpAPI 实查 · 贴聊天自动标红 · 核成本红线</span>
+      </button>
+      <button class="tab-btn" data-tab="rescue" role="tab" aria-selected="false">
+        <span class="tab-title">2. 已经被骗？5 分钟紧急止损</span>
+        <span class="tab-desc">微信/支付宝投诉 · 黑卡退款 · 防二次追款诈骗</span>
       </button>
       <button class="tab-btn" data-tab="receipt" role="tab" aria-selected="false">
-        <span class="tab-title">2. 防删记录回执 &amp; 翻车提醒</span>
-        <span class="tab-desc">SHA-256 本地存证 · 3/7/27天 .ics 日历</span>
+        <span class="tab-title">3. 防删回执 &amp; 3/7/27天提醒</span>
+        <span class="tab-desc">SHA-256 本地防双向删存证 · .ics 核验日历</span>
       </button>
       <button class="tab-btn" data-tab="merchant" role="tab" aria-selected="false">
-        <span class="tab-title">3. 反三角诈骗护盾（卖家/卡网）</span>
-        <span class="tab-desc">合成防借壳水印收款码 · 订单风险速判 · 申诉模板</span>
-      </button>
-      <button class="tab-btn" data-tab="submit" role="tab" aria-selected="false">
-        <span class="tab-title">4. 新骗局投稿（Taku 原生）</span>
-        <span class="tab-desc">通过 Taku Site SDK 提交新套路 · 免登录直达</span>
+        <span class="tab-title">4. 卖家反三角护盾 &amp; 线索投稿</span>
+        <span class="tab-desc">反借壳水印收款码 · 三角订单速判 · Taku 投稿</span>
       </button>
     </nav>
 
-    <!-- TAB 1: BUYER TRIAGE -->
+    <!-- TAB 1: REAL EXPOSURE SEARCH + AUTO CHAT SCAN -->
     <section id="tab-buyer" class="panel active">
       <div class="grid-2">
         <div class="card">
-          <h2>输入准备下单的代充信息</h2>
-          <p class="hint">先点一个真实高发场景试试，或直接填入你刚联系的报价与特征。</p>
+          <h2>步骤 1：填入对方账号 / 报价 / 聊天原话</h2>
+          <p class="hint">不用手动勾问卷——把代充发你的报价和原话直接贴进来，系统自动抓高危信号，并可一键调用 Taku SerpAPI 实时搜全网曝光记录。</p>
 
           <div class="preset-row">
-            <button class="preset-btn" data-preset="pig">模拟：635 元低价 GPT Pro（杀猪单）</button>
-            <button class="preset-btn" data-preset="haircut">模拟：850 元 Claude 5x（封号克扣）</button>
-            <button class="preset-btn" data-preset="tg">模拟：假大群卡网（删记录+锁表情）</button>
-            <button class="preset-btn" data-preset="normal">模拟：168 元正常价 Plus</button>
+            <button class="preset-btn" data-preset="pig">载入真实套路：先20刀秒到再推635元GPT Pro</button>
+            <button class="preset-btn" data-preset="tg">载入真实套路：TG假大群发卡网+私转USDT</button>
+            <button class="preset-btn" data-preset="normal">载入参考：168元正常价Plus</button>
+          </div>
+
+          <div class="field">
+            <label for="bSeller">卖家唯一标识（X 账号 / 微信号 / TG 客服号 / 卡网域名，用于查全网曝光）</label>
+            <input id="bSeller" type="text" placeholder="例如：@xxx 或 xx-faka.com 或 wxid_xxx" />
           </div>
 
           <div class="form-row">
             <div class="field">
               <label for="bProduct">订阅产品</label>
               <select id="bProduct">
-                <option value="chatgpt-plus">ChatGPT Plus ($20/月 · 折合 ~¥145)</option>
-                <option value="chatgpt-pro" selected>ChatGPT Pro ($200/月 · 折合 ~¥1450)</option>
-                <option value="claude-pro">Claude Pro ($20/月 · 折合 ~¥145)</option>
-                <option value="claude-max-5x">Claude Max 5x ($100/月 · 折合 ~¥725)</option>
-                <option value="claude-max-20x">Claude Max 20x ($200/月 · 折合 ~¥1450)</option>
-                <option value="cursor-pro">Cursor Pro ($20/月 · 折合 ~¥145)</option>
-                <option value="gemini-pro">Google AI Pro ($19.99/月 · 折合 ~¥145)</option>
+                <option value="chatgpt-plus">ChatGPT Plus ($20/月 · 官方 ~¥145)</option>
+                <option value="chatgpt-pro" selected>ChatGPT Pro ($200/月 · 官方 ~¥1450)</option>
+                <option value="claude-pro">Claude Pro ($20/月 · 官方 ~¥145)</option>
+                <option value="claude-max-5x">Claude Max 5x ($100/月 · 官方 ~¥725)</option>
+                <option value="claude-max-20x">Claude Max 20x ($200/月 · 官方 ~¥1450)</option>
+                <option value="cursor-pro">Cursor Pro ($20/月 · 官方 ~¥145)</option>
+                <option value="gemini-pro">Google AI Pro ($19.99/月 · 官方 ~¥145)</option>
                 <option value="custom">自定义产品</option>
               </select>
             </div>
             <div class="field">
               <label for="bPrice">对方报价（人民币 ¥）</label>
-              <input id="bPrice" type="number" min="0" step="1" value="635" placeholder="例如 635" />
+              <input id="bPrice" type="number" min="0" step="1" value="635" />
             </div>
           </div>
 
-          <div class="form-row">
-            <div class="field">
-              <label for="bSeller">卖家标识（X 号 / 卡网域名 / TG 客服）</label>
-              <input id="bSeller" type="text" placeholder="例如 @handle 或 xxx.com" />
-            </div>
-            <div class="field">
-              <label for="bChannel">收款与交易渠道</label>
-              <select id="bChannel">
-                <option value="wechat-direct">微信/支付宝私下直转（无担保）</option>
-                <option value="tg-usdt">Telegram + USDT / 口令红包</option>
-                <option value="fakawang">陌生个人发卡网（无实名主体）</option>
-                <option value="escrow">正规担保平台 / 可追溯企业收款</option>
-              </select>
-            </div>
+          <div class="field">
+            <label for="bChat">粘贴代充发来的原话 / 报价文案（纯本地自动扫描高危话术）</label>
+            <textarea id="bChat" placeholder="直接把微信/TG/推特私信里的原话贴进来，例如：哥，刚才那笔20刀是不是秒到？现在内部渠道GPT Pro只要635一个月，名额就剩两个，直接微信转我或者口令红包，不用走平台……"></textarea>
           </div>
 
-          <div class="section-label">勾选已观察到的特征（实时计分）</div>
-          <div id="buyerFlags" class="flags-grid"></div>
+          <div class="btn-row">
+            <button id="takuSerpBtn" class="btn red-btn">用 Taku SerpAPI 实时搜全网曝光（消耗积分）</button>
+            <button id="copyBuyerReport" class="btn secondary">复制体检报告</button>
+          </div>
+
+          <div class="serp-box">
+            <div class="section-label" style="margin-top:0;">Taku 原生 SerpAPI 全网曝光实时查证结果</div>
+            <div id="serpStatus" class="hint" style="margin-bottom:6px;">
+              输入卖家 X 号 / 微信号 / TG 号 / 卡网域名后，点击上方红色按钮调用 Taku 平台 SerpAPI 实时检索 X、Google、V2EX、NodeSeek、Reddit 的公开曝光讨论（需登录 Taku，按次消耗访客积分）。
+            </div>
+            <div id="serpResults"></div>
+          </div>
         </div>
 
         <div class="card">
-          <h2>《AI 代充风险体检单》</h2>
-          <p class="hint">可一键复制文本发群避雷，或先用下方链接交叉查证全网曝光帖。</p>
+          <h2>自动扫描结果：《下单前风险体检单》</h2>
+          <p class="hint">根据官方硬成本底线 + 聊天原话自动识别，实时更新。</p>
 
           <div id="buyerVerdict" class="verdict-box RED">
             <div class="score-header">
@@ -582,36 +368,50 @@
             <div id="buyerPriceSummary" style="font-size: 12.5px; margin-top: 6px; opacity: 0.9;"></div>
           </div>
 
-          <div class="section-label">命中的风险信号</div>
+          <div class="section-label">自动从报价与原话中揪出的风险点</div>
           <ul id="buyerSignals" class="signal-list"></ul>
 
-          <div class="section-label">一招现原形：下单前必问这 3 句</div>
+          <div class="section-label">直接甩给卖家的 3 句排雷反问（骗子通常答不上来）</div>
           <ol id="buyerQuestions" class="question-list"></ol>
-
-          <div class="section-label">全网公开曝光一键交叉核验</div>
-          <div id="buyerSearchLinks" class="search-links"></div>
-
           <div class="btn-row">
-            <button id="copyBuyerReport" class="btn">复制完整风险体检单</button>
-            <button id="copyQuestions" class="btn secondary">仅复制 3 句反问话术</button>
+            <button id="copyQuestions" class="btn secondary">一键复制 3 句反问发给对方</button>
           </div>
 
+          <div class="section-label">免积分直达：手动打开 4 大平台查该卖家黑历史</div>
+          <div id="buyerSearchLinks" class="search-links"></div>
+
           <div class="disclaimer">
-            免责声明：本工具仅基于官方公开订阅定价与常见骗局行为特征进行本地评分，并提供公开搜索引擎直达链接供您自行交叉核验，不构成对任何个人或站点的法律定性。
+            免责声明：本页面仅根据官方公开定价、常见诈骗话术特征与公开搜索引擎检索结果辅助交叉核验，不构成法律意义上的定性或资金担保。
           </div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 2: RECEIPT & ICS -->
+    <!-- TAB 2: ALREADY SCAMMED 5-MIN RESCUE -->
+    <section id="tab-rescue" class="panel">
+      <div class="card">
+        <h2>已经被骗钱了？别慌，按你遇到的场景选一个立刻止损</h2>
+        <p class="hint">下面每一步都是近期真实受害者与一线处理经验总结出的「前 5 分钟最关键动作」，选对场景立刻照做，<strong>千万别再被二次收割</strong>。</p>
+
+        <div class="preset-row" id="rescueTabs">
+          <button class="preset-btn active-pill" data-rescue="wechat_alipay">A. 微信 / 支付宝直转后被拉黑 / 不发货</button>
+          <button class="preset-btn" data-rescue="blackcard">B. 黑卡充完秒封号 / 掉订阅 / 商家克扣退款</button>
+          <button class="preset-btn" data-rescue="tg_usdt">C. TG 私聊转 USDT / 口令红包被删双向记录</button>
+          <button class="preset-btn" data-rescue="merchant_triangle">D. 我是代充/卡网商家：遇三角诈骗被封支付宝</button>
+        </div>
+
+        <div id="rescueContent"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: RECEIPTS & ICS -->
     <section id="tab-receipt" class="panel">
       <div class="grid-2">
         <div class="card">
-          <h2>生成防双向删除的本地交易回执</h2>
+          <h2>防双向删除本地交易存证 &amp; 翻车提醒日历</h2>
           <p class="hint">
-            针对「收钱后秒删 TG 双向记录」「发卡网清空订单历史」：交易前把核心承诺锁进本地浏览器（含 SHA-256 指纹），并导出 3 / 7 / 27 天翻车窗口日历提醒。
+            针对「收完钱秒删 TG 双向记录」「发卡网清空订单后台」：转钱前把卖家标识和书面承诺锁进本地（含 SHA-256 指纹），并导出 `.ics` 日历在 **第 3 / 7 / 27 天** 自动提醒核验。
           </p>
-
           <div class="form-row">
             <div class="field">
               <label for="rProduct">购买项目</label>
@@ -622,46 +422,42 @@
               <input id="rPrice" type="number" min="0" value="168" />
             </div>
           </div>
-
           <div class="form-row">
             <div class="field">
-              <label for="rSeller">卖家标识（X / 微信 / TG / 卡网）</label>
+              <label for="rSeller">卖家标识（X / 微信 / TG 数字ID / 卡网）</label>
               <input id="rSeller" type="text" placeholder="例如 @vendor_id / wxid / 域名" />
             </div>
             <div class="field">
-              <label for="rPayment">支付方式 &amp; 交易单号后 6 位</label>
+              <label for="rPayment">支付方式 &amp; 账单单号后 6 位</label>
               <input id="rPayment" type="text" placeholder="例如 支付宝 / 单号后6位 839201" />
             </div>
           </div>
-
           <div class="field">
-            <label for="rPromise">卖家书面承诺条款（原话复制最稳）</label>
+            <label for="rPromise">卖家书面承诺条款（原话复制）</label>
             <textarea id="rPromise" placeholder="例如：正规美区官充独享，质保30天，如因渠道原因掉订阅/封号按天原路全额退，不克扣差价。"></textarea>
           </div>
-
           <div class="btn-row">
             <button id="saveReceiptBtn" class="btn">生成 SHA-256 存证并保存本地</button>
-            <button id="exportLatestIcsBtn" class="btn secondary">直接导出 3/7/27 天核验日历 (.ics)</button>
+            <button id="exportLatestIcsBtn" class="btn secondary">导出 3/7/27 天核验日历 (.ics)</button>
           </div>
         </div>
 
         <div class="card">
-          <h2>本地已存证交易（<span id="receiptCount">0</span> 条）</h2>
-          <p class="hint">数据仅存在当前浏览器 localStorage 中，对方无法远程删除。</p>
+          <h2>本地已存证记录（<span id="receiptCount">0</span> 条）</h2>
+          <p class="hint">仅保存在当前设备浏览器，对方删记录或关站均无法影响。</p>
           <div id="receiptList"></div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 3: MERCHANT ANTI-TRIANGLE -->
+    <!-- TAB 4: MERCHANT SHIELD + TAKU SUBMISSIONS -->
     <section id="tab-merchant" class="panel">
       <div class="grid-2">
         <div class="card">
-          <h2>防借壳扫码「反诈水印收款码」生成器</h2>
+          <h2>卖家防借壳扫码「反诈水印收款码」生成器</h2>
           <p class="hint">
-            专门破解「二维码三角诈骗」：把红色防骗声明 + 动态备注口令直接焊在你的收款码四周，骗子拿去骗陪玩/网吧/社交路人时，路人一扫码就会立刻警觉停付。<strong>图片 100% 在本地 Canvas 合成，绝不上传服务器。</strong>
+            专门废掉「二维码三角诈骗」：在本地浏览器 Canvas 直接把红黑防骗声明 + 动态备注口令焊在收款码四周，图片绝不上传服务器。
           </p>
-
           <div class="form-row">
             <div class="field">
               <label for="mQrFile">上传你的原始收款二维码</label>
@@ -672,159 +468,96 @@
               <input id="mMemo" type="text" value="AI订阅-8492" />
             </div>
           </div>
-
           <div class="form-row">
             <div class="field">
               <label for="mGood">商品名称</label>
               <input id="mGood" type="text" value="AI 订阅/卡密正规服务" />
             </div>
             <div class="field">
-              <label for="mTtl">建议码有效期提示</label>
+              <label for="mTtl">有效期提示</label>
               <input id="mTtl" type="text" value="仅限 90 秒内本人扫码有效" />
             </div>
           </div>
-
           <div class="field">
-            <label for="mWarnText">反诈警示语（印在二维码正上方）</label>
+            <label for="mWarnText">反诈警示语</label>
             <textarea id="mWarnText">⚠️ 仅限本人购买 AI 订阅！如果你是在陪玩、网吧、兼职、刷单或陌生交友中被要求扫此码，100% 是三角诈骗，请立刻停止付款！</textarea>
           </div>
-
           <div class="btn-row">
-            <button id="regenMemoBtn" class="btn secondary">随机换一个动态口令</button>
+            <button id="regenMemoBtn" class="btn secondary">随机换口令</button>
             <button id="downloadQrBtn" class="btn">下载防借壳收款图 (PNG)</button>
           </div>
-
-          <div class="canvas-wrap" style="margin-top: 14px;">
+          <div class="canvas-wrap" style="margin-top:14px;">
             <canvas id="qrCanvas" width="760" height="960"></canvas>
           </div>
         </div>
 
         <div>
           <div class="card">
-            <h2>发卡站 / 代充订单「三角诈骗」风控速判</h2>
-            <p class="hint">发货前填一下异常订单特征，判断是否应该挂起人工核验。</p>
-
+            <h2>发卡站订单「三角诈骗」风控速判</h2>
             <div class="preset-row">
-              <button class="preset-btn" data-mpreset="triangle">模拟：高危三角盗刷（连下5单+异名付款）</button>
-              <button class="preset-btn" data-mpreset="safe">模拟：正常老客自付订单</button>
+              <button class="preset-btn" data-mpreset="triangle">模拟：高危三角单（连下5单+异名付款）</button>
+              <button class="preset-btn" data-mpreset="safe">模拟：正常老客自付</button>
             </div>
-
             <div class="form-row">
-              <div class="field">
-                <label for="mAmount">订单金额（¥）</label>
-                <input id="mAmount" type="number" value="1450" />
-              </div>
-              <div class="field">
-                <label for="mLatency">生码到付款耗时（秒）</label>
-                <input id="mLatency" type="number" value="260" />
-              </div>
+              <div class="field"><label for="mAmount">订单金额（¥）</label><input id="mAmount" type="number" value="1450" /></div>
+              <div class="field"><label for="mLatency">生码到付款耗时（秒）</label><input id="mLatency" type="number" value="260" /></div>
             </div>
-
             <div class="form-row">
-              <div class="field">
-                <label for="mOrders1h">同源 1 小时内下单笔数</label>
-                <input id="mOrders1h" type="number" min="1" value="5" />
-              </div>
-              <div class="field">
-                <label for="mPayers">其中不同支付宝实名付款人数</label>
-                <input id="mPayers" type="number" min="1" value="4" />
-              </div>
+              <div class="field"><label for="mOrders1h">1 小时内同源下单数</label><input id="mOrders1h" type="number" min="1" value="5" /></div>
+              <div class="field"><label for="mPayers">不同支付宝实名付款人数</label><input id="mPayers" type="number" min="1" value="4" /></div>
             </div>
-
             <div class="form-row">
-              <div class="field">
-                <label for="mDomain">收货邮箱域名</label>
-                <input id="mDomain" type="text" value="icloud.com" placeholder="如 icloud.com / gmail.com" />
-              </div>
+              <div class="field"><label for="mDomain">收货邮箱域名</label><input id="mDomain" type="text" value="icloud.com" /></div>
               <div class="field" style="display:flex; flex-direction:column; justify-content:center; gap:6px; padding-top:18px;">
-                <label style="display:flex; align-items:center; gap:6px; font-weight:500;">
-                  <input id="mFirst" type="checkbox" checked /> 首次下单高客单新客
-                </label>
-                <label style="display:flex; align-items:center; gap:6px; font-weight:500;">
-                  <input id="mAuto" type="checkbox" checked /> 当前开启全自动秒发卡密
-                </label>
+                <label style="display:flex; align-items:center; gap:6px; font-weight:500;"><input id="mFirst" type="checkbox" checked /> 首次高客单新客</label>
+                <label style="display:flex; align-items:center; gap:6px; font-weight:500;"><input id="mAuto" type="checkbox" checked /> 开启全自动秒发卡密</label>
               </div>
             </div>
-
             <div id="merchantVerdict" class="verdict-box RED">
               <div class="score-header">
                 <span id="merchantBadge" class="badge">RED · BLOCK_REFUND</span>
                 <span id="merchantScore" class="score-num">0 / 100</span>
               </div>
-              <div id="merchantAdvice" style="font-weight: 600; font-size: 13.5px;"></div>
+              <div id="merchantAdvice" style="font-weight:600; font-size:13.5px;"></div>
             </div>
             <ul id="merchantSignals" class="signal-list"></ul>
           </div>
 
           <div class="card">
-            <h2>不幸中招封支付宝？规范申诉说明模板</h2>
-            <p class="hint">一键复制结构化申诉草稿（配合订单 IP、下单时间、交付日志与原路退赔凭证提交）。</p>
-            <button id="copyAppealBtn" class="btn secondary">复制商户反三角诈骗申诉说明</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-
-    <!-- TAB 4: TAKU SUBMISSIONS -->
-    <section id="tab-submit" class="panel">
-      <div class="grid-2">
-        <div class="card">
-          <h2>投稿新发现的代充 / 三角诈骗套路</h2>
-          <p class="hint">
-            通过 <strong>Taku Site 原生 <code>storage.submissions</code></strong> 直接加密提交到作者后台，用于持续更新开源规则库（免登录可用；请勿提交他人未核实身份证或银行卡等敏感隐私）。
-          </p>
-          <div class="form-row">
-            <div class="field">
-              <label for="sName">您的称呼 / 推特或群昵称（1–100字）</label>
-              <input id="sName" type="text" maxlength="100" placeholder="例如：独立开发者小张" />
+            <h2>向规则库投稿新骗局套路（Taku 原生 submissions）</h2>
+            <p class="hint">免登录通过 Taku <code>storage.submissions</code> 提交新发现的诈骗模式（请勿提交未核实个人身份证/银行卡等敏感隐私）。</p>
+            <div class="form-row">
+              <div class="field"><label for="sName">您的称呼</label><input id="sName" type="text" maxlength="100" placeholder="例如：独立开发者小张" /></div>
+              <div class="field"><label for="sEmail">联系邮箱</label><input id="sEmail" type="text" maxlength="254" placeholder="you@example.com" /></div>
             </div>
             <div class="field">
-              <label for="sEmail">联系邮箱（用于必要时核实规则）</label>
-              <input id="sEmail" type="text" maxlength="254" placeholder="you@example.com" />
+              <label for="sMsg">新套路特征与避坑要点</label>
+              <textarea id="sMsg" maxlength="4000" placeholder="描述诈骗流程、报价区间、话术特征及止损经验…"></textarea>
             </div>
-          </div>
-          <div class="field">
-            <label for="sMsg">描述新骗局特征、报价区间与防坑要点（1–4000字）</label>
-            <textarea id="sMsg" maxlength="4000" placeholder="例如：最近遇到一类声称 500 元年付某 AI 工具，引导跳 TG 后发假收据截图并要求追加验号费……"></textarea>
-          </div>
-          <div class="btn-row">
-            <button id="submitTipBtn" class="btn">通过 Taku 提交新套路线索</button>
-          </div>
-          <div id="submitStatus" class="disclaimer" style="margin-top:12px;">
-            状态：待提交。仅在 Taku 服务端返回真实回执（<code>receiptId</code>）后显示提交成功。
-          </div>
-        </div>
-        <div class="card">
-          <h2>如何在 Taku OS 中使用 SubGuard 插件？</h2>
-          <p class="hint">
-            除了这个部署在 <strong>Taku Site</strong> 的公开网页版，SubGuard 同时已打包为通过官方校验器验收的 <strong>Taku OS God Mode <code>tool-provider</code> 插件</strong>（<code>io.github.siuserxiaowei.subguard</code>）。
-          </p>
-          <ul class="signal-list">
-            <li>支持 <code>taku-plugin godmode install</code> 原子安装与热重载</li>
-            <li>通过 <code>taku-plugin godmode mcp</code> 自动暴露 <code>check_buyer</code>、<code>check_merchant_order</code>、<code>create_receipt</code> 三个 MCP 工具</li>
-            <li>源码与本地实测记录公开在 <code>github.com/siuserxiaowei/subguard</code></li>
-          </ul>
-          <div class="disclaimer">
-            注意：Taku OS 当前仍处于 Research Preview 阶段，请勿在主力机或银行卡手机刷机使用；Taku Site 为 Taku 生态下的独立网页托管服务。
+            <button id="submitTipBtn" class="btn">通过 Taku 提交新套路</button>
+            <div id="submitStatus" class="disclaimer">状态：待提交。仅收到 Taku 服务端真实回执（<code>receiptId</code>）后显示成功。</div>
           </div>
         </div>
       </div>
     </section>
 
     <footer>
-      <div>
-        SubGuard（Apache-2.0）· 开源仓库：<a href="https://github.com/siuserxiaowei/subguard" target="_blank" rel="noreferrer">github.com/siuserxiaowei/subguard</a>
-      </div>
-      <div>
-        Taku OS Research Preview：<a href="https://github.com/Taku-OS/taku-os" target="_blank" rel="noreferrer">GitHub</a> · <a href="https://docs.taku.ai" target="_blank" rel="noreferrer">开发者文档</a>
-      </div>
+      <div>SubGuard（Apache-2.0）· 开源仓库与 Taku OS 插件：<a href="https://github.com/siuserxiaowei/subguard" target="_blank" rel="noreferrer">github.com/siuserxiaowei/subguard</a></div>
+      <div>Taku OS Research Preview：<a href="https://github.com/Taku-OS/taku-os" target="_blank" rel="noreferrer">GitHub</a> · <a href="https://docs.taku.ai" target="_blank" rel="noreferrer">文档</a></div>
     </footer>
   </div>
 
   <div id="toast" class="toast"></div>
 
-  <script>
+  <script type="module">
+    import {
+      getTakuSession,
+      signInTaku,
+      signOutTaku,
+      searchScamExposureViaTaku,
+      submitScamTip,
+    } from '/platform.mjs';
+
     const USD_TO_CNY = 7.25;
     const PRODUCTS = {
       "chatgpt-plus": { name: "ChatGPT Plus (月付)", usd: 20, red: 95, warn: 125 },
@@ -837,32 +570,70 @@
       "custom": { name: "自定义订阅/卡密", usd: 0, red: 0, warn: 0 }
     };
 
-    const FLAGS = [
-      { id: "small-first-big-scam", label: "先小额秒到，再诱导升级高价 Pro/年付（杀猪盘节奏）", weight: 30, q: "这笔高客单支持可追溯担保或分步验货吗？能否先出示近期同档位脱敏官方收据？" },
-      { id: "direct-transfer-no-escrow", label: "强制微信直转 / 口令红包 / USDT 无任何担保", weight: 25, q: "为什么不能走可留痕的平台订单或带备注收款？私转掉订阅后怎么保障原路退款？" },
-      { id: "tg-only-locked-reactions", label: "只留 TG 客服 / 假大群锁死负面表情只留点赞", weight: 25, q: "除了 TG 频道外是否有公开售后工单或实名主体？频道为什么限制负面反馈表情？" },
-      { id: "deletes-chat-or-orders", label: "卡网无持久化账单，或存在删双向记录风险", weight: 35, q: "付款后能否把订单号、质保天数和赔付规则同步发到我邮箱作为不可撤销回执？" },
-      { id: "dead-key-or-extra-fee", label: "发死 Key / 要求额外付验号费、激活费、解冻费", weight: 35, q: "总价是否一次性封顶？如果出现验号费/激活费等二次收费是否承诺全额退款？" },
-      { id: "refund-haircut", label: "黑卡封号后官方全额退，但商家克扣差价只退部分", weight: 25, q: "如果因支付渠道风控导致官方封号或取消订阅，是按官方实退全额退还是扣手续费？" },
-      { id: "region-mismatch-burner", label: "承诺美区独享，疑似发菲律宾等异区日抛垃圾号", weight: 20, q: "发货后能否当场核验账号注册地区、账单国家与换绑权限？不符是否秒退？" },
-      { id: "no-official-receipt", label: "拒绝说明充值渠道或拒绝提供脱敏官方账单", weight: 20, q: "充值完成后能否提供隐藏隐私后的官方 Invoice 或扣款确认邮件截图？" },
-      { id: "impossible-annual-discount", label: "宣称官方不打折产品“年付半价/内部渠道秒杀”", weight: 30, q: "OpenAI / Anthropic 官方几乎不搞第三方半价年付，你的低价具体来自什么正规渠道？" },
-      { id: "asks-for-password-or-token", label: "索要你的主账号密码 / Cookie / Session Token", weight: 30, q: "为什么必须交出我的主账号登录凭据，而不能走隔离账号或正规支付链接？" },
-      { id: "borrows-money-or-rushes", label: "极度催单 / 制造名额紧迫感 / 甚至向客户借钱", weight: 35, q: "正规商家不会向客户借钱或阻挠下单前核验，建议立刻终止交易。" },
-      { id: "no-auto-renew-cancel", label: "不取消自动续费协议，退款路径完全归属代充方", weight: 15, q: "本期到期后如何解除你的支付绑定？若中途官方退款退回你卡上，多久返还给我？" }
+    const CHAT_RULES = [
+      { re: /(口令红包|微信直转|微信转我|直接转|不走平台|私下转|转\s*u|usdt|trc20)/i, weight: 28, label: "原话诱导无担保私转（微信直转/口令红包/USDT），被拉黑几乎无法追回。", q: "为什么不能走可留痕的平台订单？私转后出现掉订阅怎么保障原路全额退？" },
+      { re: /(先买|先试|刚才那笔|20刀.*秒到|升级.*pro|补差价)/i, weight: 26, label: "出现「小额试单/秒到后诱导升级高客单」典型杀猪盘节奏。", q: "高客单能否提供同档位近期脱敏官方扣款账单，并支持分步验货或担保交易？" },
+      { re: /(内部渠道|内部价|漏洞价|黑五半价|年付.*折|五折|半价|永久稳定)/i, weight: 30, label: "宣称官方从不打折产品存在「内部渠道/半价年付/漏洞价」，极高概率黑卡或诈骗。", q: "OpenAI / Anthropic 官方从不做第三方半价年付，你的低价具体来自哪类正规支付渠道？" },
+      { re: /(tg|telegram|电报|飞机|大群|频道)/i, weight: 18, label: "引导跳转 Telegram 交易——注意防假大群刷赞锁表情、收款后秒删双向记录。", q: "除了 TG 频道外是否有公开可追溯主体？下单后能否发不可撤销的邮件订单回执？" },
+      { re: /(验号费|激活费|解冻费|保证金|押金|补交)/i, weight: 35, label: "出现「验号费/激活费/解冻费/保证金」二次套娃收费信号！", q: "总价是否一次性封顶？任何以验号/激活名义要求二次转账的建议立刻拉黑。" },
+      { re: /(密码发我|账号密码|cookie|session|token)/i, weight: 28, label: "索要主账号密码、Cookie 或 Session Token，存在盗号与隐私泄露风险。", q: "为什么必须交出我的主号登录凭据，而不能走隔离账号或正规支付链接？" },
+      { re: /(名额.*剩|最后.*个|马上涨价|抓紧|快点转|借.*周转|借钱)/i, weight: 26, label: "制造紧迫感催单，甚至出现异常借钱周转信号。", q: "正规商家不会阻挠下单前核验，更不会向客户借钱，建议立刻停止付款。" },
+      { re: /(发卡网|卡密|自动发货|死key|日抛|成品号)/i, weight: 16, label: "涉及个人发卡网/成品号交易——谨防清空订单后台或以异区日抛号冒充美区独享。", q: "发货后能否当场核验注册地区、账单国家与换绑权限？官方收据能否提供？" }
     ];
 
     const DEFAULT_QS = [
-      "这笔充值的底层支付方式是什么？充值后能否提供脱敏后的官方收据截图？",
-      "如果 7 天内出现黑卡拒付、掉订阅或封号，赔付标准是什么？能否文字写明？",
-      "是否支持可留痕的交易凭证，并写明售后响应时间与退款路径？"
+      "这笔充值的底层支付渠道是什么（正规外币卡/App Store/礼品卡）？充完能否提供脱敏后的官方收据？",
+      "如果 7 天内发生黑卡拒付、官方封号或掉订阅，是按官方实退全额退还是克扣差价？请文字写明。",
+      "本期到期后如何取消自动续费协议？如果官方原路退款退回你卡上，多久返还给我？"
     ];
+
+    const RESCUE_GUIDES = {
+      wechat_alipay: {
+        title: "A. 微信 / 支付宝刚直转就被拉黑、取消订单或不发货（黄金 5 分钟）",
+        steps: [
+          { title: "第 1 步（立刻截图 + 录屏防删）", body: "不要先发脾气骂对方（防止对方立刻删记录或拉黑导致主页消失）。立刻录屏保存：完整聊天记录、对方微信号/X 主页、以及支付账单详情页（必须拍全【转账单号 / 商户单号 / 对方实名星号与收款账号】）。" },
+          { title: "第 2 步（立刻在支付平台发起涉诈投诉）", body: "支付宝：打开该笔账单 → 底部「对此订单有疑问」→「投诉」→ 选「网络诈骗/未收到货」，把聊天截图+单号传上去；微信：打开账单 →「对订单有疑惑」→「投诉收款方」，同步在「腾讯卫士」小程序提交涉诈举报。多人投诉会直接触发对方账户风控限制甚至临时止付。" },
+          { title: "第 3 步（整理并案证据 + 报案留回执）", body: "如果单笔或与其他受害者合计金额较大，携带「银行/支付宝流水单（带电子章）+ 聊天与转账截图打印件 + 对方账号信息」去辖区派出所报案并索要《受案回执》。同时在 X/社群发避雷帖时只陈述客观时间线、金额与凭证，避免情绪化辱骂。" },
+          { title: "⚠️ 绝对红线：防二次诈骗！", warn: true, body: "你发完维权帖后，评论区和私信里马上会出现自称「黑客/网警关系/法务追款团队」的人说能帮你追回钱，但要先交 10%～20% 费用。100% 是专门收割受害者的二次杀猪盘，直接拉黑！" }
+        ],
+        template: `【微信/支付宝涉诈投诉说明参考模板】\n1. 交易经过：本人于 [时间] 通过 [X/微信] 联系卖家购买 AI 订阅服务，按对方要求通过 [支付宝/微信] 转账 ¥[金额]（交易单号：[单号]）。\n2. 异常事实：付款后对方未交付承诺服务，且出现取消订单 / 拉黑失联 / 删除聊天记录情况。\n3. 诉求：随附完整支付账单截图、聊天记录及对方账号主页截图，恳请平台核实该收款账户涉诈风险，协助限制账户并挽回损失。`
+      },
+      blackcard: {
+        title: "B. 充完黑卡秒封号 / 掉订阅 / 官方退全款但商家克扣差价",
+        steps: [
+          { title: "第 1 步（第一时间保存官方邮件原文）", body: "打开绑定邮箱，把 OpenAI / Anthropic / Apple 发来的封号通知、Subscription Canceled 或 Refund Issued 邮件**完整截图并导出原文（含金额与日期）**——这是证明“官方已经全额退款”的核心铁证。" },
+          { title: "第 2 步（区分谁的支付方式，判断能不能自己退）", body: "• 如果是用你自己的 Apple ID 礼品卡 / Google Play / 本人外币卡付的：立刻登录 reportaproblem.apple.com 或发卡行发起争议/退款申诉。\n• 如果是用代充方的 Apple ID / U 卡代付的：官方退款只会原路退回代充方账户，**你无法绕过对方从官方拿到钱**，不要相信任何“付费代申诉解封”的骗子。" },
+          { title: "第 3 步（应对商家克扣差价，比如官退 850 只退 596）", body: "把官方退款邮件截图 + 交易前“质保/包退”承诺截图发给商家，明确要求按官方实退全额退赔；如对方拒绝或拉黑，立刻走支付平台交易投诉（附官方退款邮件证据），并在原引流平台发客观时间线避雷帖，提醒后续买家核验其售后信用。" },
+          { title: "⚠️ 重要提醒：止损主号数据", warn: true, body: "因黑卡拒付（Chargeback）被官方风控封禁的账号几乎无法解封。后续重要工作数据务必及时本地导出，不要在低价代充号上沉淀核心项目与长期记忆。" }
+        ],
+        template: `【代充封号/克扣退款申诉与维权记录模板】\n1. 订单信息：[时间] 支付 ¥[金额] 购买 [Claude 5x / ChatGPT Pro] 代充。\n2. 封号与退款事实：使用仅 [N] 天后账号因支付渠道风控被官方封禁/取消订阅，官方邮件确认已全额原路退款至代充方支付渠道，但代充方单方面克扣 ¥[克扣金额]。\n3. 随附证据：支付账单截图、官方退款/取消订阅邮件原文、交易前售后承诺及克扣沟通记录。`
+      },
+      tg_usdt: {
+        title: "C. Telegram 私聊转 USDT / 口令红包，被秒删双向记录",
+        steps: [
+          { title: "第 1 步（立刻锁定 TG 数字 UID 与链上哈希）", body: "TG 用户名随时可改，但**数字 UID 改不了**。马上保存对方的数字 UID（如有旧转发消息可查）、所有关联群组/频道链接、以及你在交易所/钱包里的 **USDT 交易哈希（TxID）与对方 TRC20/ERC20 收款地址**。" },
+          { title: "第 2 步（认清链上不可逆，绝不交“链上追回费”）", body: "⚠️ 链上 USDT 一旦确认几乎无法逆向撤销。任何在推上私信你说“能通过智能合约/黑客手段冻结并追回 USDT，只需付一点 Gas 费或服务费”的，**100% 是二次诈骗**，立刻拉黑！" },
+          { title: "第 3 步（标记涉诈地址 + 固定跨平台马甲）", body: "将对方的收款钱包地址与 TxID 提交至 Tronscan / 链上风控标签平台，并在 X 或社区公开曝光贴中保留**客观时间线 + TxID + 涉诈地址 + 关联卡网域名**，让其他人在 SubGuard 或搜索中能直接搜到，切断同一套马甲继续行骗。" }
+        ],
+        template: `【TG/USDT 异常交易客观记录（脱敏版）】\n- 交易时间：[时间]\n- 损失金额：[金额] USDT\n- 对方收款地址（TRC20/ERC20）：[钱包地址]\n- 链上交易哈希（TxID）：[TxID]\n- 关联标识：TG 频道/客服 [ID] · 关联域名 [域名]\n- 客观经过：付款后对方未交付约定服务并删除双向聊天记录。以上信息附链上公开哈希供交叉核验。`
+      },
+      merchant_triangle: {
+        title: "D. 我是正规代充 / 发卡站商家：遭「二维码三角诈骗」被投诉封支付宝",
+        steps: [
+          { title: "第 1 步（60 秒内立刻止血！）", body: "马上停掉高客单商品（如 ≥¥300 卡密）的全自动秒发！立刻切到本页 Tab 4，把你的裸收款码合成**带红黑大字反三角诈骗警示 + 动态转账备注口令**的水印图，并把收款码有效期压缩到 90 秒，防止骗子继续拿你的码去骗外部路人。" },
+          { title: "第 2 步（导出后台证据链，证明自己也是受害商户）", body: "立刻导出涉案订单的完整后台日志：下单 IP、下单时间戳、收货邮箱（重点留意批量 iCloud/临时邮箱）、二维码生成时间与实际支付宝到账时间差（QR-to-Pay 往往超过 2～5 分钟）、以及卡密被自动核销/提走的记录。" },
+          { title: "第 3 步（通过官方投诉通道联系受害路人原路退赔拿谅解）", body: "在支付宝投诉处理页主动说明情况：你和扫码路人都是骗子「借壳跑分」的受害者。优先通过支付宝**官方原路退回通道**退赔受害路人款项（千万别私下再转给陌生第三人，防二次套路！），请对方在平台确认撤诉/已解决，再提交商户无辜卷入三角诈骗说明申请解封。" },
+          { title: "第 4 步（封堵后续风控）", body: "把涉案下单 IP、收货邮箱前缀、已核销卡密记录拉黑，后续凡遇到「1 小时内同源连下多单却来自不同实名支付宝」或「未按要求填写动态口令备注」的订单，一律挂起人工核验后再发卡。" }
+        ],
+        template: `【商户无辜卷入第三方三角诈骗解封申诉说明（模板）】\n1. 经营说明：本商户正常销售数字订阅与工具服务，从未从事任何陪玩、兼职刷单或诱导转账行为。\n2. 涉案经过：经排查网站后台日志，系不法分子在本人站点下单高客单卡密获取收款码后，转手冒用该码诱导外部受害付款人扫码支付，并骗取本站自动交付的数字卡密（本商户同样蒙受货损）。\n3. 积极处置：收到投诉后已第一时间关停自动秒发、给收款码加装防借壳反诈警示水印与动态口令，并已通过官方通道向实际受害付款人完成原路退赔。\n4. 随附证据：涉案订单后台 IP/时间线/卡密核销日志、已升级防借壳收款页截图、原路退赔凭证。恳请平台核实解除账户限制。`
+      }
+    };
 
     function showToast(msg) {
       const t = document.getElementById("toast");
       t.textContent = msg;
       t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2200);
+      setTimeout(() => t.classList.remove("show"), 2300);
     }
 
     // Tabs
@@ -879,33 +650,41 @@
       });
     });
 
-    // Build buyer flags
-    const flagsBox = document.getElementById("buyerFlags");
-    FLAGS.forEach(f => {
-      const label = document.createElement("label");
-      label.className = "flag-item";
-      label.innerHTML = `<input type="checkbox" value="${f.id}" /><span>${f.label}</span>`;
-      const cb = label.querySelector("input");
-      cb.addEventListener("change", () => {
-        label.classList.toggle("checked", cb.checked);
-        renderBuyer();
-      });
-      flagsBox.appendChild(label);
+    // Taku Auth Session
+    let takuSession = { authenticated: false };
+    async function refreshSession() {
+      const statusEl = document.getElementById("takuAuthStatus");
+      const inBtn = document.getElementById("takuSignInBtn");
+      const outBtn = document.getElementById("takuSignOutBtn");
+      try {
+        const s = await getTakuSession();
+        takuSession = s || { authenticated: false };
+        if (takuSession.authenticated) {
+          statusEl.textContent = `已登录 Taku（${takuSession.siteUserId ? takuSession.siteUserId.slice(0, 12) + '…' : '已授权'}）`;
+          inBtn.style.display = "none";
+          outBtn.style.display = "inline-flex";
+        } else {
+          statusEl.textContent = "未登录 Taku（本地扫描免费；登录可调实时搜索）";
+          inBtn.style.display = "inline-flex";
+          outBtn.style.display = "none";
+        }
+      } catch (err) {
+        statusEl.textContent = "本地预览模式（上线 taku.site 后可登录调用 SerpAPI）";
+        inBtn.style.display = "inline-flex";
+        outBtn.style.display = "none";
+      }
+    }
+
+    document.getElementById("takuSignInBtn").addEventListener("click", async () => {
+      try { await signInTaku(); }
+      catch (err) { showToast("当前环境无法跳转 Taku 登录：" + (err?.message || "请在 taku.site 访问")); }
+    });
+    document.getElementById("takuSignOutBtn").addEventListener("click", async () => {
+      try { await signOutTaku(); await refreshSession(); showToast("已退出 Taku 登录"); }
+      catch (err) { showToast("退出失败：" + (err?.message || "未知错误")); }
     });
 
-    function getCheckedFlags() {
-      return Array.from(document.querySelectorAll("#buyerFlags input:checked")).map(i => i.value);
-    }
-
-    function setCheckedFlags(ids) {
-      const set = new Set(ids);
-      document.querySelectorAll("#buyerFlags .flag-item").forEach(item => {
-        const cb = item.querySelector("input");
-        cb.checked = set.has(cb.value);
-        item.classList.toggle("checked", cb.checked);
-      });
-    }
-
+    // TAB 1: AUTO BUYER TRIAGE + REAL TAKU SERPAPI SEARCH
     let lastBuyerReportText = "";
     let lastQuestionsText = "";
 
@@ -914,8 +693,7 @@
       const prod = PRODUCTS[prodKey];
       const price = parseFloat(document.getElementById("bPrice").value) || 0;
       const seller = document.getElementById("bSeller").value.trim();
-      const channel = document.getElementById("bChannel").value;
-      const checked = getCheckedFlags();
+      const chatText = document.getElementById("bChat").value.trim();
 
       const officialCny = prod.usd > 0 ? +(prod.usd * USD_TO_CNY).toFixed(1) : 0;
       let score = 0;
@@ -925,40 +703,31 @@
       if (officialCny > 0 && price > 0) {
         const ratio = price / officialCny;
         if (price < prod.red) {
-          score += 40;
-          signals.push(`报价 ¥${price} 远低于官方参考价 ¥${officialCny}（仅 ${(ratio * 100).toFixed(0)}%），跌破硬成本红线 ¥${prod.red}，黑卡/杀猪/日抛号极高危。`);
+          score += 42;
+          signals.push(`报价 ¥${price} 仅为官方参考价 ¥${officialCny} 的 ${(ratio * 100).toFixed(0)}%，跌破硬成本红线 ¥${prod.red}，黑卡/杀猪/日抛号风险极高。`);
         } else if (price < prod.warn) {
           score += 18;
-          signals.push(`报价 ¥${price} 低于官方参考价 ¥${officialCny}（${(ratio * 100).toFixed(0)}%），需重点核实是否为拼车或异区号。`);
+          signals.push(`报价 ¥${price} 低于官方参考价 ¥${officialCny}（${(ratio * 100).toFixed(0)}%），需重点核验是否为拼车或异区号。`);
         }
       }
 
-      if (channel === "wechat-direct" || channel === "tg-usdt" || channel === "fakawang") {
-        score += 12;
-        signals.push("所选渠道缺乏第三方资金担保，一旦对方删双向记录或清空卡网订单极难追回。");
-      }
-
-      checked.forEach(id => {
-        const f = FLAGS.find(x => x.id === id);
-        if (f) {
-          score += f.weight;
-          signals.push(f.label);
-          if (!qs.includes(f.q)) qs.push(f.q);
+      CHAT_RULES.forEach(rule => {
+        if (chatText && rule.re.test(chatText)) {
+          score += rule.weight;
+          signals.push(rule.label);
+          if (!qs.includes(rule.q)) qs.push(rule.q);
         }
       });
 
       score = Math.min(score, 100);
-      let level = "GREEN";
-      let badge = "GREEN · 常规观察";
-      let verdict = "暂未命中明显高危红线：仍建议走可追溯渠道，并在 Tab 2 留存本地交易回执与翻车提醒。";
+      let level = "GREEN", badge = "GREEN · 暂未命中明显红线";
+      let verdict = "暂未从报价和原话里发现高危特征：仍强烈建议先点左侧「Taku 实时搜全网曝光」或在下方 4 大平台交叉检索后再转钱。";
       if (score >= 60) {
-        level = "RED";
-        badge = "RED · 高危拦截";
-        verdict = "高危拦截：建议立刻停止付款，切勿直转或交出主账号凭据！";
-      } else if (score >= 30) {
-        level = "YELLOW";
-        badge = "YELLOW · 中危预警";
-        verdict = "中危预警：请先点击下方全网曝光检索，并把 3 句反问丢给对方核验。";
+        level = "RED"; badge = "RED · 高危拦截";
+        verdict = "高危拦截：建议立刻停止付款！切勿私转或交出主账号凭据。";
+      } else if (score >= 28) {
+        level = "YELLOW"; badge = "YELLOW · 中危预警";
+        verdict = "中危预警：请先用左侧 Taku 实时查曝光，并把下方 3 句反问原封不动丢给对方。";
       }
 
       DEFAULT_QS.forEach(dq => { if (qs.length < 3 && !qs.includes(dq)) qs.push(dq); });
@@ -970,28 +739,25 @@
       document.getElementById("buyerScore").textContent = `${score} / 100`;
       document.getElementById("buyerVerdictText").textContent = verdict;
       document.getElementById("buyerPriceSummary").textContent = officialCny > 0
-        ? `标的：${prod.name}｜官方折合参考 ~¥${officialCny}｜对方报价 ¥${price || "?"}`
+        ? `标的：${prod.name}｜官方折合 ~¥${officialCny}｜对方报价 ¥${price || "?"}`
         : `标的：${prod.name}｜对方报价 ¥${price || "?"}`;
 
-      const sigEl = document.getElementById("buyerSignals");
-      sigEl.innerHTML = signals.length
+      document.getElementById("buyerSignals").innerHTML = signals.length
         ? signals.map(s => `<li>${s}</li>`).join("")
-        : "<li>未命中已知高危红线特征（仍请交叉核验公开口碑）。</li>";
+        : "<li>粘贴代充原话或填写报价后，系统会自动扫描 8 类高发骗局话术。</li>";
 
-      const qEl = document.getElementById("buyerQuestions");
-      qEl.innerHTML = topQs.map(q => `<li>${q}</li>`).join("");
+      document.getElementById("buyerQuestions").innerHTML = topQs.map(q => `<li>${q}</li>`).join("");
 
-      const linkBox = document.getElementById("buyerSearchLinks");
       const target = (seller || "AI代充").replace(/^@/, "");
       const qXScam = encodeURIComponent(`"${target}" (骗子 OR 被骗 OR 跑路 OR 避雷 OR 维权)`);
       const qXAll = encodeURIComponent(`"${target}"`);
+      const qForum = encodeURIComponent(`(site:v2ex.com OR site:nodeseek.com) "${target}" 骗 OR 跑路 OR 避雷`);
       const qGoogle = encodeURIComponent(`"${target}" 骗子 OR 被骗 OR 跑路 OR 避雷 OR scam`);
-      const qReddit = encodeURIComponent(`site:reddit.com "${target}" scam OR review`);
-      linkBox.innerHTML = `
+      document.getElementById("buyerSearchLinks").innerHTML = `
         <a href="https://x.com/search?q=${qXScam}&src=typed_query&f=live" target="_blank" rel="noreferrer">搜 X 曝光/避雷帖 ↗</a>
         <a href="https://x.com/search?q=${qXAll}&src=typed_query&f=live" target="_blank" rel="noreferrer">搜 X 最新提及/评论 ↗</a>
-        <a href="https://www.google.com/search?q=${qGoogle}" target="_blank" rel="noreferrer">搜 Google 避雷记录 ↗</a>
-        <a href="https://www.google.com/search?q=${qReddit}" target="_blank" rel="noreferrer">搜 Reddit 海外差评 ↗</a>
+        <a href="https://www.google.com/search?q=${qForum}" target="_blank" rel="noreferrer">搜 V2EX / NodeSeek 避雷 ↗</a>
+        <a href="https://www.google.com/search?q=${qGoogle}" target="_blank" rel="noreferrer">搜 Google 全网口碑 ↗</a>
       `;
 
       lastQuestionsText = topQs.map((q, i) => `${i + 1}. ${q}`).join("\n");
@@ -1003,16 +769,14 @@
         `结论：${verdict}`,
         ``,
         `命中信号：`,
-        ...(signals.length ? signals.map(s => `- ${s}`) : ["- 暂未命中明显高危特征"]),
+        ...(signals.length ? signals.map(s => `- ${s}`) : ["- 暂未命中明显高危话术"]),
         ``,
         `建议反问话术：`,
         ...topQs.map((q, i) => `${i + 1}. ${q}`),
-        ``,
-        `注：仅基于公开定价常识与常见骗局特征本地评分，供下单前交叉核验参考，不构成法律定性。`
       ].filter(Boolean).join("\n");
     }
 
-    ["bProduct", "bPrice", "bSeller", "bChannel"].forEach(id => {
+    ["bProduct", "bPrice", "bSeller", "bChat"].forEach(id => {
       document.getElementById(id).addEventListener("input", renderBuyer);
       document.getElementById(id).addEventListener("change", renderBuyer);
     });
@@ -1021,25 +785,20 @@
       btn.addEventListener("click", () => {
         const p = btn.dataset.preset;
         if (p === "pig") {
+          document.getElementById("bSeller").value = "@example_pro_vendor";
           document.getElementById("bProduct").value = "chatgpt-pro";
           document.getElementById("bPrice").value = "635";
-          document.getElementById("bChannel").value = "wechat-direct";
-          setCheckedFlags(["small-first-big-scam", "direct-transfer-no-escrow", "no-official-receipt"]);
-        } else if (p === "haircut") {
-          document.getElementById("bProduct").value = "claude-max-5x";
-          document.getElementById("bPrice").value = "850";
-          document.getElementById("bChannel").value = "tg-usdt";
-          setCheckedFlags(["refund-haircut", "no-auto-renew-cancel", "no-official-receipt"]);
+          document.getElementById("bChat").value = "哥，刚才先买那笔20刀是不是秒到？现在内部渠道GPT Pro只要635一个月，名额就剩两个了，直接微信转我或者口令红包，不用走平台，秒开！";
         } else if (p === "tg") {
+          document.getElementById("bSeller").value = "example-faka.com";
           document.getElementById("bProduct").value = "chatgpt-plus";
           document.getElementById("bPrice").value = "88";
-          document.getElementById("bChannel").value = "fakawang";
-          setCheckedFlags(["tg-only-locked-reactions", "deletes-chat-or-orders"]);
+          document.getElementById("bChat").value = "加我TG大群客服拿卡密，发卡网自动发货，支持USDT直转，半价美区成品号永久稳定，如果风控交个验号费就能解冻。";
         } else {
+          document.getElementById("bSeller").value = "";
           document.getElementById("bProduct").value = "chatgpt-plus";
           document.getElementById("bPrice").value = "168";
-          document.getElementById("bChannel").value = "escrow";
-          setCheckedFlags([]);
+          document.getElementById("bChat").value = "正规渠道月付直充，充完发脱敏官方账单截图，支持可追溯订单，质保30天按天原路退。";
         }
         renderBuyer();
       });
@@ -1047,35 +806,102 @@
 
     document.getElementById("copyBuyerReport").addEventListener("click", async () => {
       await navigator.clipboard.writeText(lastBuyerReportText);
-      showToast("已复制风险体检单");
+      showToast("已复制风险体检报告");
     });
     document.getElementById("copyQuestions").addEventListener("click", async () => {
       await navigator.clipboard.writeText(lastQuestionsText);
       showToast("已复制 3 句反问话术");
     });
 
-    // TAB 2: RECEIPTS & ICS
-    const STORAGE_KEY = "subguard_receipts_v1";
+    // Real Taku SerpAPI search
+    document.getElementById("takuSerpBtn").addEventListener("click", async () => {
+      const seller = document.getElementById("bSeller").value.trim().replace(/^@/, "");
+      const statusEl = document.getElementById("serpStatus");
+      const listEl = document.getElementById("serpResults");
+      if (!seller) {
+        statusEl.textContent = "请先在上方填写要核查的卖家 X 号 / 微信号 / TG 号 / 卡网域名。";
+        return;
+      }
+      if (!takuSession.authenticated) {
+        statusEl.textContent = "请先点击右上角「登录 Taku 开启实时搜索」（实时调用 SerpAPI 将消耗您登录账号的 Taku 积分；若不想登录，可直接点右侧免积分直达搜索链接）。";
+        return;
+      }
+      const btn = document.getElementById("takuSerpBtn");
+      btn.disabled = true;
+      statusEl.textContent = `正在通过 Taku SerpAPI 实时检索 "${seller}" 的全网曝光与避雷帖…`;
+      listEl.innerHTML = "";
+      try {
+        const q = `"${seller}" (骗子 OR 被骗 OR 跑路 OR 避雷 OR 维权 OR scam)`;
+        const res = await searchScamExposureViaTaku(q);
+        const organic = res?.organic_results || res?.data?.organic_results || res?.results || [];
+        if (!organic.length) {
+          statusEl.textContent = `Taku SerpAPI 检索完成：暂未搜到包含 "${seller}" + 骗子/跑路关键词的公开收录结果（注意：刚注册的新马甲或刚删帖也可能搜不到，请同时用右侧 X 实时搜索复核）。`;
+        } else {
+          statusEl.textContent = `Taku SerpAPI 实时命中 ${organic.length} 条相关公开结果（仅聚合公开搜索条目，请点开原帖自行交叉核验）：`;
+          listEl.innerHTML = organic.slice(0, 6).map(item => `
+            <div class="serp-item">
+              <a href="${item.link || item.url || '#'}" target="_blank" rel="noreferrer">${item.title || '无标题条目'} ↗</a>
+              <div class="serp-snippet">${item.snippet || item.description || ''}</div>
+            </div>
+          `).join("");
+        }
+      } catch (err) {
+        const code = err?.code || err?.status || "error";
+        if (err?.internalOnly || String(code).includes("INTERNAL_ONLY")) {
+          statusEl.textContent = "Taku 平台提示：当前 SerpAPI 付费集成处于内部测试阶段（403 SITE_CAPABILITY_INTERNAL_ONLY），非 @taku.ai 账号暂不可扣费调用。请直接使用右侧 4 个免积分一键曝光检索按钮。";
+        } else if (err?.status === 402 || String(code).includes("insufficient_credits")) {
+          statusEl.textContent = "Taku 积分不足（402 insufficient_credits），无法发起本次 SerpAPI 实时检索；请使用右侧免积分直达按钮。";
+        } else if (err?.status === 429) {
+          statusEl.textContent = `请求过于频繁（429），请在 ${err.retryAfter || 30} 秒后再试。`;
+        } else {
+          statusEl.textContent = `实时检索未完成（${code}）：${err?.message || '请确认已登录 Taku 或改用右侧免费一键搜索链接。'}`;
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    });
 
+    // TAB 2: EMERGENCY RESCUE
+    function renderRescue(key) {
+      const g = RESCUE_GUIDES[key] || RESCUE_GUIDES.wechat_alipay;
+      const box = document.getElementById("rescueContent");
+      box.innerHTML = `
+        <h3>${g.title}</h3>
+        ${g.steps.map(s => `
+          <div class="step-card ${s.warn ? 'warn' : ''}">
+            <div class="step-title">${s.title}</div>
+            <div style="white-space:pre-line;">${s.body}</div>
+          </div>
+        `).join("")}
+        <div class="section-label">可直接套用的投诉 / 申诉 / 维权文本模板</div>
+        <textarea id="rescueTplBox" style="min-height:130px; font-size:13px;">${g.template}</textarea>
+        <div class="btn-row">
+          <button id="copyRescueTpl" class="btn">一键复制该模板</button>
+        </div>
+      `;
+      document.getElementById("copyRescueTpl").addEventListener("click", async () => {
+        await navigator.clipboard.writeText(document.getElementById("rescueTplBox").value);
+        showToast("已复制止损申诉模板");
+      });
+    }
+
+    document.querySelectorAll("[data-rescue]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-rescue]").forEach(b => b.classList.remove("active-pill"));
+        btn.classList.add("active-pill");
+        renderRescue(btn.dataset.rescue);
+      });
+    });
+
+    // TAB 3: RECEIPTS & ICS
+    const STORAGE_KEY = "subguard_receipts_v1";
     async function sha256Hex(str) {
       const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
     }
-
-    function loadReceipts() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
-      catch { return []; }
-    }
-
-    function saveReceipts(arr) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
-    }
-
-    function redact(str) {
-      return String(str || "")
-        .replace(/(\b1[3-9]\d)\d{4}(\d{4}\b)/g, "$1****$2")
-        .replace(/([\w.+-]{2})[\w.+-]*(@[\w.-]+)/g, "$1***$2");
-    }
+    const loadReceipts = () => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch { return []; } };
+    const saveReceipts = arr => localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+    const redact = str => String(str || "").replace(/(\b1[3-9]\d)\d{4}(\d{4}\b)/g, "$1****$2").replace(/([\w.+-]{2})[\w.+-]*(@[\w.-]+)/g, "$1***$2");
 
     function buildIcs(rec) {
       const created = new Date(rec.created_at);
@@ -1087,25 +913,11 @@
         [7, "【第7天核验】查是否黑卡拒付/掉订阅"],
         [27, "【第27天核验】到期前检查续费协议与续订状态"]
       ];
-      const lines = [
-        "BEGIN:VCALENDAR",
-        "VERSION:2.0",
-        "PRODID:-//SubGuard//Local Receipt//CN",
-        "CALSCALE:GREGORIAN"
-      ];
+      const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//SubGuard//Local Receipt//CN", "CALSCALE:GREGORIAN"];
       points.forEach(([days, title]) => {
         const d1 = new Date(created.getTime() + days * 86400000);
         const d2 = new Date(created.getTime() + (days + 1) * 86400000);
-        lines.push(
-          "BEGIN:VEVENT",
-          `UID:${rec.receipt_id}-d${days}@subguard.local`,
-          `DTSTAMP:${stamp}`,
-          `DTSTART;VALUE=DATE:${fmtDate(d1)}`,
-          `DTEND;VALUE=DATE:${fmtDate(d2)}`,
-          `SUMMARY:${title} (${rec.product})`,
-          `DESCRIPTION:SubGuard 本地存证 ${rec.receipt_id} | 卖家 ${rec.seller} | 承诺：${rec.promise}`,
-          "END:VEVENT"
-        );
+        lines.push("BEGIN:VEVENT", `UID:${rec.receipt_id}-d${days}@subguard.local`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${fmtDate(d1)}`, `DTEND;VALUE=DATE:${fmtDate(d2)}`, `SUMMARY:${title} (${rec.product})`, `DESCRIPTION:SubGuard 本地存证 ${rec.receipt_id} | 卖家 ${rec.seller} | 承诺：${rec.promise}`, "END:VEVENT");
       });
       lines.push("END:VCALENDAR");
       return lines.join("\r\n") + "\r\n";
@@ -1114,9 +926,7 @@
     function downloadText(filename, content, mime) {
       const blob = new Blob([content], { type: mime });
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = filename;
-      a.click();
+      a.href = URL.createObjectURL(blob); a.download = filename; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }
 
@@ -1124,16 +934,13 @@
       const arr = loadReceipts();
       document.getElementById("receiptCount").textContent = arr.length;
       const box = document.getElementById("receiptList");
-      if (!arr.length) {
-        box.innerHTML = `<div class="hint" style="padding:12px 0;">还没有本地存证记录。左侧填完即可一键生成防删回执与翻车提醒日历。</div>`;
-        return;
-      }
+      if (!arr.length) { box.innerHTML = `<div class="hint" style="padding:12px 0;">还没有本地存证记录。左侧填完即可一键生成防删回执与翻车提醒日历。</div>`; return; }
       box.innerHTML = arr.map((r, idx) => `
         <div class="receipt-item">
           <div class="receipt-meta">${r.receipt_id} · ${r.created_at}<br/>SHA-256: ${r.sha256.slice(0, 28)}...</div>
           <div style="font-weight:700; font-size:14.5px;">${r.product} · ¥${r.price}</div>
-          <div style="font-size:13px; color:var(--ink-muted); margin:4px 0;">卖家：${r.seller || "未填"} ｜ 支付：${r.payment || "未填"}</div>
-          <div style="font-size:13px; background:#fff; border:1px solid var(--border); padding:8px; border-radius:6px;">承诺：${r.promise || "未填写"}</div>
+          <div style="font-size:13px; color:var(--ink-muted); margin:4px 0;">卖家：${r.seller} ｜ 支付：${r.payment}</div>
+          <div style="font-size:13px; background:#fff; border:1px solid var(--border); padding:8px; border-radius:6px;">承诺：${r.promise}</div>
           <div class="btn-row">
             <button class="btn secondary" data-ics="${idx}">导出 .ics 日历</button>
             <button class="btn secondary" data-timeline="${idx}">复制脱敏时间线</button>
@@ -1141,42 +948,19 @@
           </div>
         </div>
       `).join("");
-
-      box.querySelectorAll("[data-ics]").forEach(b => {
-        b.addEventListener("click", () => {
-          const r = loadReceipts()[+b.dataset.ics];
-          downloadText(`${r.receipt_id}.ics`, buildIcs(r), "text/calendar;charset=utf-8");
-          showToast("已导出 3/7/27 天核验日历 (.ics)");
-        });
-      });
-
-      box.querySelectorAll("[data-timeline]").forEach(b => {
-        b.addEventListener("click", async () => {
-          const r = loadReceipts()[+b.dataset.timeline];
-          const text = [
-            `【AI 订阅交易客观记录（脱敏）】`,
-            `存证编号：${r.receipt_id}`,
-            `SHA-256 指纹：${r.sha256}`,
-            `交易时间：${r.created_at}`,
-            `标的与金额：${r.product} / ¥${r.price}`,
-            `卖家与支付：${redact(r.seller)} / ${redact(r.payment)}`,
-            `交易前对方承诺：${redact(r.promise)}`,
-            ``,
-            `免责说明：以上仅陈述本人客观交易时间线与本地存证记录，供核验与申诉参考。`
-          ].join("\n");
-          await navigator.clipboard.writeText(text);
-          showToast("已复制脱敏时间线");
-        });
-      });
-
-      box.querySelectorAll("[data-del]").forEach(b => {
-        b.addEventListener("click", () => {
-          const cur = loadReceipts();
-          cur.splice(+b.dataset.del, 1);
-          saveReceipts(cur);
-          renderReceipts();
-        });
-      });
+      box.querySelectorAll("[data-ics]").forEach(b => b.addEventListener("click", () => {
+        const r = loadReceipts()[+b.dataset.ics];
+        downloadText(`${r.receipt_id}.ics`, buildIcs(r), "text/calendar;charset=utf-8");
+        showToast("已导出 3/7/27 天核验日历");
+      }));
+      box.querySelectorAll("[data-timeline]").forEach(b => b.addEventListener("click", async () => {
+        const r = loadReceipts()[+b.dataset.timeline];
+        await navigator.clipboard.writeText(`【AI 订阅交易客观记录（脱敏）】\n存证编号：${r.receipt_id}\nSHA-256：${r.sha256}\n时间：${r.created_at}\n标的/金额：${r.product} / ¥${r.price}\n卖家/支付：${redact(r.seller)} / ${redact(r.payment)}\n书面承诺：${redact(r.promise)}`);
+        showToast("已复制脱敏时间线");
+      }));
+      box.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => {
+        const cur = loadReceipts(); cur.splice(+b.dataset.del, 1); saveReceipts(cur); renderReceipts();
+      }));
     }
 
     async function createReceiptObj() {
@@ -1194,179 +978,85 @@
       const receipt_id = `SG-${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${sha256.slice(0, 6).toUpperCase()}`;
       return { ...base, receipt_id, sha256 };
     }
-
     document.getElementById("saveReceiptBtn").addEventListener("click", async () => {
-      const rec = await createReceiptObj();
-      const arr = loadReceipts();
-      arr.unshift(rec);
-      saveReceipts(arr);
-      renderReceipts();
+      const rec = await createReceiptObj(); const arr = loadReceipts(); arr.unshift(rec); saveReceipts(arr); renderReceipts();
       showToast(`已生成本地存证 ${rec.receipt_id}`);
     });
-
     document.getElementById("exportLatestIcsBtn").addEventListener("click", async () => {
-      const rec = await createReceiptObj();
-      downloadText(`${rec.receipt_id}.ics`, buildIcs(rec), "text/calendar;charset=utf-8");
+      const rec = await createReceiptObj(); downloadText(`${rec.receipt_id}.ics`, buildIcs(rec), "text/calendar;charset=utf-8");
       showToast("已导出 3/7/27 天核验日历 (.ics)");
     });
 
-    // TAB 3: MERCHANT CANVAS WATERMARK & TRIANGLE SCORER
+    // TAB 4: MERCHANT CANVAS + TRIANGLE SCORER + TAKU SUBMISSIONS
     let uploadedQrImg = null;
-
     function drawPlaceholderQr(ctx, x, y, size) {
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(x, y, size, size);
-      ctx.strokeStyle = "#d8d5cc";
-      ctx.lineWidth = 3;
-      ctx.strokeRect(x, y, size, size);
-
-      // Clean schematic QR finder squares so preview looks crisp before upload
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(x, y, size, size);
+      ctx.strokeStyle = "#d8d5cc"; ctx.lineWidth = 3; ctx.strokeRect(x, y, size, size);
       const cell = size / 21;
-      ctx.fillStyle = "#17181c";
       const drawFinder = (gx, gy) => {
-        ctx.fillRect(x + gx * cell, y + gy * cell, 7 * cell, 7 * cell);
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(x + (gx + 1) * cell, y + (gy + 1) * cell, 5 * cell, 5 * cell);
-        ctx.fillStyle = "#17181c";
-        ctx.fillRect(x + (gx + 2) * cell, y + (gy + 2) * cell, 3 * cell, 3 * cell);
+        ctx.fillStyle = "#17181c"; ctx.fillRect(x + gx * cell, y + gy * cell, 7 * cell, 7 * cell);
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(x + (gx + 1) * cell, y + (gy + 1) * cell, 5 * cell, 5 * cell);
+        ctx.fillStyle = "#17181c"; ctx.fillRect(x + (gx + 2) * cell, y + (gy + 2) * cell, 3 * cell, 3 * cell);
       };
-      drawFinder(1, 1);
-      drawFinder(13, 1);
-      drawFinder(1, 13);
-
-      // Deterministic demo modules
-      for (let r = 0; r < 21; r++) {
-        for (let c = 0; c < 21; c++) {
-          const inFinder = (r < 9 && c < 9) || (r < 9 && c > 11) || (r > 11 && c < 9);
-          if (!inFinder && ((r * 7 + c * 13) % 3 === 0)) {
-            ctx.fillRect(x + c * cell, y + r * cell, cell - 1, cell - 1);
-          }
-        }
+      drawFinder(1, 1); drawFinder(13, 1); drawFinder(1, 13);
+      for (let r = 0; r < 21; r++) for (let c = 0; c < 21; c++) {
+        const inF = (r < 9 && c < 9) || (r < 9 && c > 11) || (r > 11 && c < 9);
+        if (!inF && ((r * 7 + c * 13) % 3 === 0)) ctx.fillRect(x + c * cell, y + r * cell, cell - 1, cell - 1);
       }
-      ctx.fillStyle = "rgba(255,255,255,0.92)";
-      ctx.fillRect(x + 42, y + size / 2 - 28, size - 84, 56);
-      ctx.fillStyle = "#16171a";
-      ctx.font = "bold 22px -apple-system, PingFang SC, sans-serif";
-      ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(255,255,255,0.92)"; ctx.fillRect(x + 42, y + size / 2 - 28, size - 84, 56);
+      ctx.fillStyle = "#16171a"; ctx.font = "bold 22px -apple-system, PingFang SC, sans-serif"; ctx.textAlign = "center";
       ctx.fillText("请上传您的真实收款二维码", x + size / 2, y + size / 2 + 8);
     }
-
     function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
-      const chars = Array.from(text);
-      let line = "";
-      let curY = y;
+      const chars = Array.from(text); let line = "", curY = y;
       for (let i = 0; i < chars.length; i++) {
         const test = line + chars[i];
-        if (ctx.measureText(test).width > maxWidth && line.length > 0) {
-          ctx.fillText(line, x, curY);
-          line = chars[i];
-          curY += lineHeight;
-        } else {
-          line = test;
-        }
+        if (ctx.measureText(test).width > maxWidth && line.length > 0) { ctx.fillText(line, x, curY); line = chars[i]; curY += lineHeight; }
+        else line = test;
       }
       if (line) ctx.fillText(line, x, curY);
-      return curY;
     }
-
     function renderShieldCanvas() {
-      const canvas = document.getElementById("qrCanvas");
-      const ctx = canvas.getContext("2d");
-      const W = canvas.width;
-      const H = canvas.height;
-
+      const canvas = document.getElementById("qrCanvas"); const ctx = canvas.getContext("2d");
+      const W = canvas.width, H = canvas.height;
       const good = document.getElementById("mGood").value.trim() || "AI 订阅服务";
       const memo = document.getElementById("mMemo").value.trim() || "AI-0000";
       const ttl = document.getElementById("mTtl").value.trim() || "仅限 90 秒内本人有效";
       const warn = document.getElementById("mWarnText").value.trim();
-
-      // Background
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, W, H);
-
-      // Outer red warning frame
-      ctx.strokeStyle = "#c82333";
-      ctx.lineWidth = 14;
-      ctx.strokeRect(7, 7, W - 14, H - 14);
-
-      // Top red banner
-      ctx.fillStyle = "#c82333";
-      ctx.fillRect(14, 14, W - 28, 224);
-
-      ctx.fillStyle = "#ffffff";
-      ctx.textAlign = "center";
-      ctx.font = "bold 34px -apple-system, PingFang SC, sans-serif";
-      ctx.fillText("反三角诈骗声明 · 付款前必看", W / 2, 74);
-
-      ctx.font = "bold 25px -apple-system, PingFang SC, sans-serif";
-      wrapText(ctx, warn, W / 2, 124, W - 96, 36);
-
-      // QR Area
-      const qrSize = 440;
-      const qrX = (W - qrSize) / 2;
-      const qrY = 276;
-
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = "#c82333"; ctx.lineWidth = 14; ctx.strokeRect(7, 7, W - 14, H - 14);
+      ctx.fillStyle = "#c82333"; ctx.fillRect(14, 14, W - 28, 224);
+      ctx.fillStyle = "#ffffff"; ctx.textAlign = "center";
+      ctx.font = "bold 34px -apple-system, PingFang SC, sans-serif"; ctx.fillText("反三角诈骗声明 · 付款前必看", W / 2, 74);
+      ctx.font = "bold 25px -apple-system, PingFang SC, sans-serif"; wrapText(ctx, warn, W / 2, 124, W - 96, 36);
+      const qrSize = 440, qrX = (W - qrSize) / 2, qrY = 276;
       if (uploadedQrImg) {
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(qrX, qrY, qrSize, qrSize);
-        const ratio = Math.min(qrSize / uploadedQrImg.width, qrSize / uploadedQrImg.height);
-        const dw = uploadedQrImg.width * ratio;
-        const dh = uploadedQrImg.height * ratio;
-        ctx.drawImage(uploadedQrImg, qrX + (qrSize - dw) / 2, qrY + (qrSize - dh) / 2, dw, dh);
-      } else {
-        drawPlaceholderQr(ctx, qrX, qrY, qrSize);
-      }
-
-      // Subtle anti-crop side text
-      ctx.fillStyle = "#c82333";
-      ctx.font = "bold 20px -apple-system, PingFang SC, sans-serif";
-      ctx.textAlign = "center";
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(qrX, qrY, qrSize, qrSize);
+        const r = Math.min(qrSize / uploadedQrImg.width, qrSize / uploadedQrImg.height);
+        ctx.drawImage(uploadedQrImg, qrX + (qrSize - uploadedQrImg.width * r) / 2, qrY + (qrSize - uploadedQrImg.height * r) / 2, uploadedQrImg.width * r, uploadedQrImg.height * r);
+      } else drawPlaceholderQr(ctx, qrX, qrY, qrSize);
+      ctx.fillStyle = "#c82333"; ctx.font = "bold 20px -apple-system, PingFang SC, sans-serif";
       ctx.fillText(`商品用途：${good} ｜ ${ttl}`, W / 2, qrY + qrSize + 44);
-
-      // Bottom memo requirement box
-      ctx.fillStyle = "#16171a";
-      ctx.fillRect(46, qrY + qrSize + 68, W - 92, 134);
-
-      ctx.fillStyle = "#f5d89e";
-      ctx.font = "bold 22px -apple-system, PingFang SC, sans-serif";
+      ctx.fillStyle = "#16171a"; ctx.fillRect(46, qrY + qrSize + 68, W - 92, 134);
+      ctx.fillStyle = "#f5d89e"; ctx.font = "bold 22px -apple-system, PingFang SC, sans-serif";
       ctx.fillText("转账请务必填写动态备注（无备注不自动发货）", W / 2, qrY + qrSize + 114);
-
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 40px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.fillStyle = "#ffffff"; ctx.font = "bold 40px ui-monospace, SFMono-Regular, Menlo, monospace";
       ctx.fillText(memo, W / 2, qrY + qrSize + 170);
     }
-
     document.getElementById("mQrFile").addEventListener("change", e => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const img = new Image();
-      img.onload = () => {
-        uploadedQrImg = img;
-        renderShieldCanvas();
-        showToast("已本地加载收款码并合成反诈水印");
-      };
+      const file = e.target.files[0]; if (!file) return;
+      const img = new Image(); img.onload = () => { uploadedQrImg = img; renderShieldCanvas(); showToast("已本地加载收款码"); };
       img.src = URL.createObjectURL(file);
     });
-
-    ["mMemo", "mGood", "mTtl", "mWarnText"].forEach(id => {
-      document.getElementById(id).addEventListener("input", renderShieldCanvas);
-    });
-
+    ["mMemo", "mGood", "mTtl", "mWarnText"].forEach(id => document.getElementById(id).addEventListener("input", renderShieldCanvas));
     document.getElementById("regenMemoBtn").addEventListener("click", () => {
-      const code = Math.floor(1000 + Math.random() * 9000);
-      document.getElementById("mMemo").value = `AI订阅-${code}`;
-      renderShieldCanvas();
+      document.getElementById("mMemo").value = `AI订阅-${Math.floor(1000 + Math.random() * 9000)}`; renderShieldCanvas();
     });
-
     document.getElementById("downloadQrBtn").addEventListener("click", () => {
-      const link = document.createElement("a");
-      link.download = `subguard-shield-${document.getElementById("mMemo").value.trim() || "qr"}.png`;
-      link.href = document.getElementById("qrCanvas").toDataURL("image/png");
-      link.click();
-      showToast("已下载防借壳反诈收款图");
+      const a = document.createElement("a"); a.download = `subguard-shield-${document.getElementById("mMemo").value.trim() || "qr"}.png`;
+      a.href = document.getElementById("qrCanvas").toDataURL("image/png"); a.click(); showToast("已下载防借壳收款图");
     });
 
-    // Merchant Risk Scorer
     function renderMerchant() {
       const amount = parseFloat(document.getElementById("mAmount").value) || 0;
       const latency = parseInt(document.getElementById("mLatency").value, 10) || 0;
@@ -1375,167 +1065,83 @@
       const domain = document.getElementById("mDomain").value.trim().toLowerCase();
       const first = document.getElementById("mFirst").checked;
       const auto = document.getElementById("mAuto").checked;
-
-      let score = 0;
-      const sigs = [];
-
-      if (latency >= 180) {
-        score += 32;
-        sigs.push(`生码到付款耗时 ${latency} 秒（≥180s），高度符合骗子截码转发给外部路人扫码的拉扯时间差。`);
-      } else if (latency >= 90) {
-        score += 16;
-        sigs.push(`生码到付款耗时 ${latency} 秒，略高于正常本人扫码耗时。`);
-      }
-
-      if (payers >= 2 && orders1h >= 2) {
-        score += 38;
-        sigs.push(`1 小时内关联 ${orders1h} 笔订单，但出现 ${payers} 个不同支付宝实名付款人，典型「同源异付」三角跑分信号！`);
-      } else if (orders1h >= 4) {
-        score += 20;
-        sigs.push(`1 小时内连下 ${orders1h} 笔订单，疑似集中套卡密。`);
-      }
-
-      if (first && amount >= 500) {
-        score += 20;
-        sigs.push(`首次下单新客客单价达 ¥${amount}（≥¥500），高价值卡密极易成为三角诈骗目标。`);
-      }
-      if (auto && amount >= 300) {
-        score += 15;
-        sigs.push("高客单开启全自动秒发卡密，建议改为 ≥¥300 挂起人工核验备注后再发卡。");
-      }
-      if (["icloud.com", "tempmail.com", "guerrillamail.com", "10minutemail.com"].includes(domain)) {
-        score += 10;
-        sigs.push(`收货邮箱域名（${domain}）易批量生成隐藏别名，建议重点核对付款人一致性。`);
-      }
-
+      let score = 0; const sigs = [];
+      if (latency >= 180) { score += 32; sigs.push(`生码到付款耗时 ${latency} 秒（≥180s），高度符合截码转给外部路人的延迟特征。`); }
+      else if (latency >= 90) { score += 16; sigs.push(`生码到付款耗时 ${latency} 秒，高于正常自付。`); }
+      if (payers >= 2 && orders1h >= 2) { score += 38; sigs.push(`1 小时内 ${orders1h} 笔关联订单出现 ${payers} 个不同实名付款人（典型同源异付三角跑分）。`); }
+      if (first && amount >= 500) { score += 20; sigs.push(`首次下单新客达 ¥${amount}，高价值卡密风险极高。`); }
+      if (auto && amount >= 300) { score += 15; sigs.push("高客单开启全自动秒发，建议改为 ≥¥300 挂起人工核验备注。"); }
+      if (["icloud.com", "tempmail.com", "guerrillamail.com", "10minutemail.com"].includes(domain)) { score += 10; sigs.push(`收货邮箱域（${domain}）易批量生成别名。`); }
       score = Math.min(score, 100);
-      let level = "GREEN", badge = "GREEN · ALLOW", advice = "常规放行：仍建议给收款码套上左侧反诈水印并限制 90 秒有效。";
-      if (score >= 65) {
-        level = "RED";
-        badge = "RED · BLOCK_REFUND";
-        advice = "高危三角诈骗单：立刻暂停发卡！人工核实付款人本人购买意图；如无法核实，建议原路退回并保留订单 IP/日志。";
-      } else if (score >= 35) {
-        level = "YELLOW";
-        badge = "YELLOW · HOLD_VERIFY";
-        advice = "中危挂起：暂停秒发，要求下单人出示支付宝账单详情并核对动态备注口令后再发货。";
-      }
-
-      const box = document.getElementById("merchantVerdict");
-      box.className = "verdict-box " + level;
+      let level = "GREEN", badge = "GREEN · ALLOW", advice = "常规放行：建议给收款码套上防借壳水印并限制 90 秒有效。";
+      if (score >= 65) { level = "RED"; badge = "RED · BLOCK_REFUND"; advice = "高危三角诈骗单：立刻暂停发卡，人工核验付款人本人意图；无法核实建议原路退回。"; }
+      else if (score >= 35) { level = "YELLOW"; badge = "YELLOW · HOLD_VERIFY"; advice = "中危挂起：关闭秒发，核对支付宝账单与动态口令备注后再发卡。"; }
+      document.getElementById("merchantVerdict").className = "verdict-box " + level;
       document.getElementById("merchantBadge").textContent = badge;
       document.getElementById("merchantScore").textContent = `${score} / 100`;
       document.getElementById("merchantAdvice").textContent = advice;
-      document.getElementById("merchantSignals").innerHTML = sigs.length
-        ? sigs.map(s => `<li>${s}</li>`).join("")
-        : "<li>未命中明显三角诈骗异常信号。</li>";
+      document.getElementById("merchantSignals").innerHTML = sigs.length ? sigs.map(s => `<li>${s}</li>`).join("") : "<li>未命中明显三角诈骗异常信号。</li>";
     }
-
     ["mAmount", "mLatency", "mOrders1h", "mPayers", "mDomain", "mFirst", "mAuto"].forEach(id => {
       document.getElementById(id).addEventListener("input", renderMerchant);
       document.getElementById(id).addEventListener("change", renderMerchant);
     });
+    document.querySelectorAll("[data-mpreset]").forEach(btn => btn.addEventListener("click", () => {
+      const tri = btn.dataset.mpreset === "triangle";
+      document.getElementById("mAmount").value = tri ? "1450" : "168";
+      document.getElementById("mLatency").value = tri ? "260" : "22";
+      document.getElementById("mOrders1h").value = tri ? "5" : "1";
+      document.getElementById("mPayers").value = tri ? "4" : "1";
+      document.getElementById("mDomain").value = tri ? "icloud.com" : "gmail.com";
+      document.getElementById("mFirst").checked = tri;
+      document.getElementById("mAuto").checked = tri;
+      renderMerchant();
+    }));
 
-    document.querySelectorAll("[data-mpreset]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        if (btn.dataset.mpreset === "triangle") {
-          document.getElementById("mAmount").value = "1450";
-          document.getElementById("mLatency").value = "260";
-          document.getElementById("mOrders1h").value = "5";
-          document.getElementById("mPayers").value = "4";
-          document.getElementById("mDomain").value = "icloud.com";
-          document.getElementById("mFirst").checked = true;
-          document.getElementById("mAuto").checked = true;
+    // Taku submissions
+    let pendingTipReqId = null;
+    document.getElementById("submitTipBtn").addEventListener("click", async () => {
+      const name = document.getElementById("sName").value.trim();
+      const email = document.getElementById("sEmail").value.trim();
+      const message = document.getElementById("sMsg").value.trim();
+      const statusBox = document.getElementById("submitStatus");
+      if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !message) {
+        statusBox.textContent = "未提交：请完整填写称呼、有效邮箱和骗局特征描述。";
+        return;
+      }
+      if (!pendingTipReqId) pendingTipReqId = "sg-tip-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10);
+      const btn = document.getElementById("submitTipBtn");
+      btn.disabled = true;
+      statusBox.textContent = "正在通过 Taku storage.submissions 提交…";
+      try {
+        const r = await submitScamTip({ name, email, message, requestId: pendingTipReqId });
+        if (r && r.receiptId) {
+          statusBox.textContent = `提交成功！Taku 回执编号：${r.receiptId}（时间：${r.receivedAt || '已确认'}）`;
+          pendingTipReqId = null;
+          document.getElementById("sMsg").value = "";
         } else {
-          document.getElementById("mAmount").value = "168";
-          document.getElementById("mLatency").value = "22";
-          document.getElementById("mOrders1h").value = "1";
-          document.getElementById("mPayers").value = "1";
-          document.getElementById("mDomain").value = "gmail.com";
-          document.getElementById("mFirst").checked = false;
-          document.getElementById("mAuto").checked = false;
+          statusBox.textContent = "未确认提交：未收到有效回执，请重试。";
         }
-        renderMerchant();
-      });
+      } catch (err) {
+        statusBox.textContent = `未提交（${err?.code || err?.status || 'error'}）：${err?.message || '请稍后重试'}`;
+      } finally {
+        btn.disabled = false;
+      }
     });
 
-    document.getElementById("copyAppealBtn").addEventListener("click", async () => {
-      const tpl = [
-        `【商户无辜卷入第三方三角诈骗情况说明（申诉参考模板）】`,
-        ``,
-        `1. 经营说明：本人/本商户正常销售数字订阅与工具服务，所有收款均为网站/店铺商品订单款项，从未从事任何陪玩、兼职刷单或诱导转账活动。`,
-        `2. 涉案经过：经排查订单后台日志，系不法分子在本人站点下单获取收款二维码后，转手冒用该二维码诱导外部受害付款人扫码支付，随后恶意骗取本站自动交付的数字卡密（造成本商户同样蒙受货损）。`,
-        `3. 积极处置：收到投诉通知后，本人已第一时间停用自动发卡、配合联系受害付款人核实情况，并已/愿意完成原路退赔以消除受害人损失。`,
-        `4. 随附证据清单：`,
-        `   - 涉案订单后台记录（含下单时间、IP、收货邮箱、卡密核销时间线）`,
-        `   - 商户收款页已升级防借壳反诈水印与动态口令截图`,
-        `   - 向受害付款人原路退赔转账凭证截图`,
-        `恳请平台核实本商户系无辜被盗用收款码的善意商户，解除账户限制。`
-      ].join("\n");
-      await navigator.clipboard.writeText(tpl);
-      showToast("已复制商户申诉说明模板");
-    });
-
-    // Initial render
+    // Init
+    document.getElementById("bChat").value = "哥，刚才先买那笔20刀是不是秒到？现在内部渠道GPT Pro只要635一个月，名额就剩两个了，直接微信转我或者口令红包，不用走平台，秒开！";
     const initTab = new URLSearchParams(location.search).get("tab");
     if (initTab) {
       const btn = document.querySelector(`.tab-btn[data-tab="${initTab}"]`);
       if (btn) btn.click();
     }
-    setCheckedFlags(["small-first-big-scam", "direct-transfer-no-escrow", "no-official-receipt"]);
     renderBuyer();
+    renderRescue("wechat_alipay");
     renderReceipts();
     renderShieldCanvas();
     renderMerchant();
+    refreshSession();
   </script>
-
-  <script type="module">
-    import { submitScamTip } from '/platform.mjs';
-
-    let pendingRequestId = null;
-    const btn = document.getElementById('submitTipBtn');
-    const statusBox = document.getElementById('submitStatus');
-
-    btn.addEventListener('click', async () => {
-      const name = document.getElementById('sName').value.trim();
-      const email = document.getElementById('sEmail').value.trim();
-      const message = document.getElementById('sMsg').value.trim();
-
-      if (!name || name.length > 100) {
-        statusBox.textContent = '未提交：请填写 1–100 字称呼。';
-        return;
-      }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        statusBox.textContent = '未提交：请填写有效邮箱格式。';
-        return;
-      }
-      if (!message || message.length > 4000) {
-        statusBox.textContent = '未提交：请填写 1–4000 字骗局特征描述。';
-        return;
-      }
-
-      if (!pendingRequestId) {
-        pendingRequestId = 'sg-tip-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
-      }
-      btn.disabled = true;
-      statusBox.textContent = '正在通过 Taku storage.submissions 提交，请稍候…';
-      try {
-        const receipt = await submitScamTip({ name, email, message, requestId: pendingRequestId });
-        if (receipt && receipt.receiptId) {
-          statusBox.textContent = `提交成功！Taku 回执编号：${receipt.receiptId}（接收时间：${receipt.receivedAt || '已确认'}）。`;
-          pendingRequestId = null;
-          document.getElementById('sMsg').value = '';
-        } else {
-          statusBox.textContent = '未确认提交：未收到有效回执，请稍后重试。';
-        }
-      } catch (err) {
-        const code = err?.code || err?.status || 'request_failed';
-        const retry = err?.retryAfter ? `，请在 ${err.retryAfter} 秒后重试` : '';
-        statusBox.textContent = `未提交（${code}${retry}）：${err?.message || '当前环境未连接 Taku 平台接口（本地预览属正常现象，上线 taku.site 后自动生效）。'}`;
-      } finally {
-        btn.disabled = false;
-      }
-    });
-  </script>
-
 </body>
 </html>

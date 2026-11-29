@@ -6,10 +6,22 @@
     "auth": {
       "mode": "optional",
       "scopes": [
+        "profile.basic",
+        "integration.serpapi.read",
         "storage.submissions.write"
       ]
     },
-    "integrations": [],
+    "integrations": [
+      {
+        "name": "serpapi",
+        "operations": [
+          "search"
+        ],
+        "scopes": [
+          "integration.serpapi.read"
+        ]
+      }
+    ],
     "storage": {
       "type": "turso",
       "migrations": false
