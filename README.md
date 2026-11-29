@@ -25,9 +25,10 @@
 
 ## 三种使用方式
 
-### 方式一：直接打开免费 Web 工具（零安装）
+### 方式一：直接打开 Taku Site 免费网页版（零安装）
 
-在线体验（GitHub Pages）：`https://siuserxiaowei.github.io/subguard/`（或本地浏览器直接打开 `docs/index.html`，100% 纯本地运行，不上传任何收款码与聊天数据）。
+- **Taku Site 在线版（推荐，含 Taku `storage.submissions` 新骗局线索投稿）**：`https://ai-term-radar.taku.site/`
+- **GitHub Pages 静态镜像**：`https://siuserxiaowei.github.io/subguard/`（或本地打开 `docs/index.html`，核心风控与反诈水印合成 100% 浏览器本地运行）
 
 ### 方式二：作为 Taku OS God Mode `tool-provider` 插件安装与调用（已实测通过）
 
