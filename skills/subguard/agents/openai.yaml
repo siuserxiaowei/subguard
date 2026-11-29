@@ -1,0 +1,4 @@
+interface:
+  display_name: "SubGuard 防骗排雷盾"
+  short_description: "AI 代充 30 秒下单排雷、防双向删除本地交易存证、发卡站反三角诈骗风控审计"
+  default_prompt: "帮我用 SubGuard 检查这笔 AI 订阅代充的风险，并给出反问话术和防删存证方案。"
