@@ -1,0 +1,21 @@
+{
+  "workerEntrypoint": "dist/worker.mjs",
+  "assetsDirectory": "dist/assets",
+  "siteManifest": {
+    "manifestVersion": 1,
+    "auth": {
+      "mode": "optional",
+      "scopes": [
+        "storage.submissions.write"
+      ]
+    },
+    "integrations": [],
+    "storage": {
+      "type": "turso",
+      "migrations": false
+    },
+    "egress": {
+      "mode": "platform-proxy"
+    }
+  }
+}
