@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.siuserxiaowei.subguard",
+  "name": "SubGuard Anti-Scam Shield",
+  "description": "On-device AI subscription recharge anti-scam triage, tamper-evident local receipts, and merchant anti-triangle-scam risk checker for Taku OS.",
+  "author": "siuserxiaowei",
+  "category": "Security & Workflow",
+  "license": "Apache-2.0",
+  "version": "1.0.0",
+  "type": "tool-provider",
+  "minHostVersion": "1.0.0",
+  "targets": [
+    "local"
+  ],
+  "capabilities": [
+    "anti-scam-triage",
+    "anti-triangle-risk",
+    "local-tool",
+    "mcp"
+  ],
+  "permissions": [],
+  "ui": [],
+  "settings": [],
+  "hooks": [],
+  "runtime": "agent",
+  "mcp": {
+    "command": "/usr/bin/env",
+    "args": [
+      "python3",
+      "mcp_server.py"
+    ],
+    "env": {}
+  },
+  "skills": [
+    "skills/subguard/SKILL.md"
+  ],
+  "healthcheck": {
+    "timeoutMs": 5000
+  }
+}

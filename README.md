@@ -23,13 +23,28 @@
 
 ---
 
-## 两种使用方式
+## 三种使用方式
 
 ### 方式一：直接打开免费 Web 工具（零安装）
 
-本地直接用浏览器打开 `docs/index.html`，或访问 GitHub Pages 静态页（100% 浏览器本地运行，不上传任何图片或聊天数据）。
+在线体验（GitHub Pages）：`https://siuserxiaowei.github.io/subguard/`（或本地浏览器直接打开 `docs/index.html`，100% 纯本地运行，不上传任何收款码与聊天数据）。
 
-### 方式二：作为 Skill 装进 Taku OS / Codex / Claude Code
+### 方式二：作为 Taku OS God Mode `tool-provider` 插件安装与调用（已实测通过）
+
+本仓库 `taku-plugin/` 目录提供了一个通过 Taku OS 官方 `sdk/plugins/validate.mjs` 校验的完整 `tool-provider` 插件包（`io.github.siuserxiaowei.subguard`），已在 `Taku-OS/taku-os@663cbc1` 的官方 JVM God Mode Plugin Host 与 `taku-plugin godmode mcp` 桥接下完成全生命周期实测（详见 [docs/taku-os-verification.md](docs/taku-os-verification.md)）：
+
+```bash
+# 1. 打包插件 ZIP 与 SHA-256
+bash taku-plugin/build.sh /tmp/subguard-pkg
+
+# 2. 安装到 Taku OS God Mode Host 并调用
+taku-plugin godmode install /tmp/subguard-pkg/io.github.siuserxiaowei.subguard-1.0.0.zip
+taku-plugin godmode tools
+taku-plugin godmode call-tool io.github.siuserxiaowei.subguard check_buyer \
+  '{"product":"chatgpt-pro","price_cny":635,"seller":"@demo","channel":"wechat-direct","flags":["small-first-big-scam","direct-transfer-no-escrow"]}'
+```
+
+### 方式三：作为 Skill 装进 Taku OS / Codex / Claude Code（或直接运行 CLI）
 
 本仓库遵循公开 Skill 目录规范（`skills/subguard/SKILL.md` + `skills/subguard/agents/openai.yaml`）：
 
