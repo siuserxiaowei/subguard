@@ -306,9 +306,11 @@
           <p class="hint">不用手动勾问卷——把代充发你的报价和原话直接贴进来，系统自动抓高危信号，并可一键调用 Taku SerpAPI 实时搜全网曝光记录。</p>
 
           <div class="preset-row">
-            <button class="preset-btn" data-preset="pig">载入真实套路：先20刀秒到再推635元GPT Pro</button>
-            <button class="preset-btn" data-preset="tg">载入真实套路：TG假大群发卡网+私转USDT</button>
-            <button class="preset-btn" data-preset="normal">载入参考：168元正常价Plus</button>
+            <button class="preset-btn" data-preset="pro500">本周大雷：$0.5漏洞刷出Pro 500低价甩尾货</button>
+            <button class="preset-btn" data-preset="escort">本周大雷：陪玩"公户验证不扣钱"三角扫码</button>
+            <button class="preset-btn" data-preset="pig">先20刀秒到→再635元Pro吞款</button>
+            <button class="preset-btn" data-preset="tg">TG假大群+先转20U验号催补尾款</button>
+            <button class="preset-btn" data-preset="normal">参考：168元正常价Plus</button>
           </div>
 
           <div class="field">
@@ -322,6 +324,7 @@
               <select id="bProduct">
                 <option value="chatgpt-plus">ChatGPT Plus ($20/月 · 官方 ~¥145)</option>
                 <option value="chatgpt-pro" selected>ChatGPT Pro ($200/月 · 官方 ~¥1450)</option>
+                <option value="chatgpt-pro-500">ChatGPT Pro 500 ($500/月 · 官方 ~¥3625 · 谨防$0.5漏洞甩货)</option>
                 <option value="claude-pro">Claude Pro ($20/月 · 官方 ~¥145)</option>
                 <option value="claude-max-5x">Claude Max 5x ($100/月 · 官方 ~¥725)</option>
                 <option value="claude-max-20x">Claude Max 20x ($200/月 · 官方 ~¥1450)</option>
@@ -394,10 +397,11 @@
         <p class="hint">下面每一步都是近期真实受害者与一线处理经验总结出的「前 5 分钟最关键动作」，选对场景立刻照做，<strong>千万别再被二次收割</strong>。</p>
 
         <div class="preset-row" id="rescueTabs">
-          <button class="preset-btn active-pill" data-rescue="wechat_alipay">A. 微信 / 支付宝直转后被拉黑 / 不发货</button>
-          <button class="preset-btn" data-rescue="blackcard">B. 黑卡充完秒封号 / 掉订阅 / 商家克扣退款</button>
-          <button class="preset-btn" data-rescue="tg_usdt">C. TG 私聊转 USDT / 口令红包被删双向记录</button>
-          <button class="preset-btn" data-rescue="merchant_triangle">D. 我是代充/卡网商家：遇三角诈骗被封支付宝</button>
+          <button class="preset-btn active-pill" data-rescue="wechat_alipay">A. 微信 / 支付宝直转或扫码被骗</button>
+          <button class="preset-btn" data-rescue="blackcard">B. 黑卡封号 / 掉订阅 / 商家克扣退款</button>
+          <button class="preset-btn" data-rescue="tg_usdt">C. TG 转 USDT / 验号补尾款被双删</button>
+          <button class="preset-btn" data-rescue="merchant_triangle">D. 卡网/代充商家：遭三角洗钱封支付宝</button>
+          <button class="preset-btn" data-rescue="self_subscribe">E. 彻底告别代充：国内合规自充路线</button>
         </div>
 
         <div id="rescueContent"></div>
@@ -410,7 +414,7 @@
         <div class="card">
           <h2>防双向删除本地交易存证 &amp; 翻车提醒日历</h2>
           <p class="hint">
-            针对「收完钱秒删 TG 双向记录」「发卡网清空订单后台」：转钱前把卖家标识和书面承诺锁进本地（含 SHA-256 指纹），并导出 `.ics` 日历在 **第 3 / 7 / 27 天** 自动提醒核验。
+            针对「收完钱秒删 TG 双向记录」「发卡网清空订单后台」：转钱前把卖家标识和书面承诺锁进本地（含 SHA-256 指纹），并导出 <code>.ics</code> 日历在 <strong>第 3 / 7 / 27 天</strong> 自动提醒核验。
           </p>
           <div class="form-row">
             <div class="field">
@@ -474,13 +478,13 @@
               <input id="mGood" type="text" value="AI 订阅/卡密正规服务" />
             </div>
             <div class="field">
-              <label for="mTtl">有效期提示</label>
-              <input id="mTtl" type="text" value="仅限 90 秒内本人扫码有效" />
+              <label for="mTtl">有效期提示（实战建议压到 30 秒内）</label>
+              <input id="mTtl" type="text" value="仅限 30 秒内本人同网络扫码有效" />
             </div>
           </div>
           <div class="field">
             <label for="mWarnText">反诈警示语</label>
-            <textarea id="mWarnText">⚠️ 仅限本人购买 AI 订阅！如果你是在陪玩、网吧、兼职、刷单或陌生交友中被要求扫此码，100% 是三角诈骗，请立刻停止付款！</textarea>
+            <textarea id="mWarnText">⚠️ 仅限本人购买 AI 订阅！如果你是在电竞陪玩续单异常、兼职刷单或客服声称“扫公户码验证不会扣钱”时收到此码，100% 是三角洗钱诈骗，立刻停付！</textarea>
           </div>
           <div class="btn-row">
             <button id="regenMemoBtn" class="btn secondary">随机换口令</button>
@@ -493,34 +497,39 @@
 
         <div>
           <div class="card">
-            <h2>发卡站订单「三角诈骗」风控速判</h2>
+            <h2>发卡站「7 条防洗钱军规」订单风控速判</h2>
+            <p class="hint">基于 2026 年 11 月下旬 AI 卡网圈真实血泪案例总结：校验下单/付款 IP 一致性、30 秒码过期、Pro 停发卡密、连续 3 笔未付自动封禁推飞书、退款严格原路退回。</p>
             <div class="preset-row">
-              <button class="preset-btn" data-mpreset="triangle">模拟：高危三角单（连下5单+异名付款）</button>
-              <button class="preset-btn" data-mpreset="safe">模拟：正常老客自付</button>
+              <button class="preset-btn" data-mpreset="triangle">模拟：凌晨3点陪玩三角洗钱高危单</button>
+              <button class="preset-btn" data-mpreset="safe">模拟：正常老客同网络自付</button>
             </div>
             <div class="form-row">
               <div class="field"><label for="mAmount">订单金额（¥）</label><input id="mAmount" type="number" value="1450" /></div>
-              <div class="field"><label for="mLatency">生码到付款耗时（秒）</label><input id="mLatency" type="number" value="260" /></div>
+              <div class="field"><label for="mLatency">生码到付款耗时（秒，建议≤30s）</label><input id="mLatency" type="number" value="145" /></div>
             </div>
             <div class="form-row">
-              <div class="field"><label for="mOrders1h">1 小时内同源下单数</label><input id="mOrders1h" type="number" min="1" value="5" /></div>
-              <div class="field"><label for="mPayers">不同支付宝实名付款人数</label><input id="mPayers" type="number" min="1" value="4" /></div>
+              <div class="field"><label for="mUnpaid">同设备/IP 当天连续未付款笔数</label><input id="mUnpaid" type="number" min="0" value="3" /></div>
+              <div class="field"><label for="mPayers">1 小时内不同实名付款人数</label><input id="mPayers" type="number" min="1" value="3" /></div>
             </div>
             <div class="form-row">
               <div class="field"><label for="mDomain">收货邮箱域名</label><input id="mDomain" type="text" value="icloud.com" /></div>
-              <div class="field" style="display:flex; flex-direction:column; justify-content:center; gap:6px; padding-top:18px;">
-                <label style="display:flex; align-items:center; gap:6px; font-weight:500;"><input id="mFirst" type="checkbox" checked /> 首次高客单新客</label>
-                <label style="display:flex; align-items:center; gap:6px; font-weight:500;"><input id="mAuto" type="checkbox" checked /> 开启全自动秒发卡密</label>
+              <div class="field" style="display:flex; flex-direction:column; justify-content:center; gap:5px; padding-top:8px; font-size:12.5px;">
+                <label style="display:flex; align-items:center; gap:6px; font-weight:500;"><input id="mIpMismatch" type="checkbox" checked /> 下单 IP 与付款 IP/网络不一致</label>
+                <label style="display:flex; align-items:center; gap:6px; font-weight:500;"><input id="mProCdk" type="checkbox" checked /> Pro / 5x / 20x 要求自动发卡密</label>
+                <label style="display:flex; align-items:center; gap:6px; font-weight:500;"><input id="mLateNight" type="checkbox" checked /> 凌晨 00:00–06:00 陌生大额单</label>
               </div>
             </div>
             <div id="merchantVerdict" class="verdict-box RED">
               <div class="score-header">
-                <span id="merchantBadge" class="badge">RED · BLOCK_REFUND</span>
+                <span id="merchantBadge" class="badge">RED · BLOCK_AND_ORIGINAL_REFUND</span>
                 <span id="merchantScore" class="score-num">0 / 100</span>
               </div>
               <div id="merchantAdvice" style="font-weight:600; font-size:13.5px;"></div>
             </div>
             <ul id="merchantSignals" class="signal-list"></ul>
+            <div class="btn-row">
+              <button id="copyAmlChecklist" class="btn secondary">一键复制「卡网 7 条防洗钱军规」清单</button>
+            </div>
           </div>
 
           <div class="card">
@@ -562,6 +571,7 @@
     const PRODUCTS = {
       "chatgpt-plus": { name: "ChatGPT Plus (月付)", usd: 20, red: 95, warn: 125 },
       "chatgpt-pro": { name: "ChatGPT Pro (月付)", usd: 200, red: 900, warn: 1200 },
+      "chatgpt-pro-500": { name: "ChatGPT Pro 500 (月付)", usd: 500, red: 2000, warn: 2800 },
       "claude-pro": { name: "Claude Pro (月付)", usd: 20, red: 95, warn: 125 },
       "claude-max-5x": { name: "Claude Max 5x (月付)", usd: 100, red: 500, warn: 640 },
       "claude-max-20x": { name: "Claude Max 20x (月付)", usd: 200, red: 950, warn: 1250 },
@@ -571,14 +581,16 @@
     };
 
     const CHAT_RULES = [
-      { re: /(口令红包|微信直转|微信转我|直接转|不走平台|私下转|转\s*u|usdt|trc20)/i, weight: 28, label: "原话诱导无担保私转（微信直转/口令红包/USDT），被拉黑几乎无法追回。", q: "为什么不能走可留痕的平台订单？私转后出现掉订阅怎么保障原路全额退？" },
-      { re: /(先买|先试|刚才那笔|20刀.*秒到|升级.*pro|补差价)/i, weight: 26, label: "出现「小额试单/秒到后诱导升级高客单」典型杀猪盘节奏。", q: "高客单能否提供同档位近期脱敏官方扣款账单，并支持分步验货或担保交易？" },
+      { re: /(陪玩|续单异常|公户|不会扣.*钱|付完.*转回|兼职.*扫码|刷单.*码)/i, weight: 60, label: "【最高危】命中「陪玩续单异常/假客服公户验证不扣钱」典型三角洗钱扫码话术！骗子正用 AI 卡网的收款码套你的钱，立刻停付！", q: "绝对不要扫码！正规平台客服绝不会要求你用个人支付宝向陌生商户扫“公户验证”并承诺原路退回。" },
+      { re: /(pro\s*500|0\.5\s*美|0\.5\s*刀|宽限期|甩库存|甩尾货|25天有效)/i, weight: 48, label: "命中 11 月底刚爆的「Google Play $0.5 折算漏洞刷出 $500 Pro 500」低价甩货大雷，账单实付仅 $0.5，极高概率被官方集中回收清退！", q: "该 Pro 500 账号的原始支付账单实付金额是多少？若不是完整 $500 正规扣款收据，请立刻远离不要接盘。" },
+      { re: /(口令红包|微信直转|微信转我|直接转|不走平台|私下转|转\s*u|usdt|trc20|币安\s*uid)/i, weight: 28, label: "原话诱导无担保私转（微信直转/口令红包/币安 UID 转 USDT），被拉黑几乎无法追回。", q: "为什么不能走可留痕的平台订单？私转后出现掉订阅怎么保障原路全额退？" },
+      { re: /(先买|先试|刚才那笔|20刀.*秒到|升级.*pro|补差价|先付.*验号|补齐.*尾款)/i, weight: 32, label: "出现「先小额秒到建立信任→再大额吞款」或「先转定金验号→逼补尾款不交号」杀猪盘节奏。", q: "高客单能否提供同档位近期脱敏官方扣款账单？绝不接受“先付大半定金再验号/催补尾款”。" },
       { re: /(内部渠道|内部价|漏洞价|黑五半价|年付.*折|五折|半价|永久稳定)/i, weight: 30, label: "宣称官方从不打折产品存在「内部渠道/半价年付/漏洞价」，极高概率黑卡或诈骗。", q: "OpenAI / Anthropic 官方从不做第三方半价年付，你的低价具体来自哪类正规支付渠道？" },
-      { re: /(tg|telegram|电报|飞机|大群|频道)/i, weight: 18, label: "引导跳转 Telegram 交易——注意防假大群刷赞锁表情、收款后秒删双向记录。", q: "除了 TG 频道外是否有公开可追溯主体？下单后能否发不可撤销的邮件订单回执？" },
-      { re: /(验号费|激活费|解冻费|保证金|押金|补交)/i, weight: 35, label: "出现「验号费/激活费/解冻费/保证金」二次套娃收费信号！", q: "总价是否一次性封顶？任何以验号/激活名义要求二次转账的建议立刻拉黑。" },
+      { re: /(tg|telegram|电报|飞机|大群|频道)/i, weight: 18, label: "引导跳转 Telegram 交易——注意防只有卡网+假大群、无公开实名主体、收款后秒删双向记录。", q: "除了 TG 频道外是否有公开可追溯主体？下单后能否发不可撤销的邮件订单回执？" },
+      { re: /(验号费|激活费|解冻费|保证金|押金|补交|我也被骗|自己被骗)/i, weight: 35, label: "出现「验号费/解冻费/保证金」二次套娃收费，或大号先卖惨博信任再要预付定金的异常信号！", q: "总价是否一次性封顶？任何以验号/激活名义要求二次转账或先卖惨催预付的建议立刻拉黑。" },
       { re: /(密码发我|账号密码|cookie|session|token)/i, weight: 28, label: "索要主账号密码、Cookie 或 Session Token，存在盗号与隐私泄露风险。", q: "为什么必须交出我的主号登录凭据，而不能走隔离账号或正规支付链接？" },
       { re: /(名额.*剩|最后.*个|马上涨价|抓紧|快点转|借.*周转|借钱)/i, weight: 26, label: "制造紧迫感催单，甚至出现异常借钱周转信号。", q: "正规商家不会阻挠下单前核验，更不会向客户借钱，建议立刻停止付款。" },
-      { re: /(发卡网|卡密|自动发货|死key|日抛|成品号)/i, weight: 16, label: "涉及个人发卡网/成品号交易——谨防清空订单后台或以异区日抛号冒充美区独享。", q: "发货后能否当场核验注册地区、账单国家与换绑权限？官方收据能否提供？" }
+      { re: /(发卡网|卡密|自动发货|死key|日抛|成品号|手续费|卡台费)/i, weight: 16, label: "涉及个人发卡网/成品号交易——注意核查隐形条款（常见：支付宝另收 4%、CDK 提交一次成败作废、退卡扣 10%、官退克扣 20% 卡台费、底层谷歌号被连坐停用）。", q: "发货后能否当场核验注册地区与账单国家？CDK 失败或封号退款是否会扣 10%～20% 手续费？" }
     ];
 
     const DEFAULT_QS = [
@@ -599,33 +611,42 @@
         template: `【微信/支付宝涉诈投诉说明参考模板】\n1. 交易经过：本人于 [时间] 通过 [X/微信] 联系卖家购买 AI 订阅服务，按对方要求通过 [支付宝/微信] 转账 ¥[金额]（交易单号：[单号]）。\n2. 异常事实：付款后对方未交付承诺服务，且出现取消订单 / 拉黑失联 / 删除聊天记录情况。\n3. 诉求：随附完整支付账单截图、聊天记录及对方账号主页截图，恳请平台核实该收款账户涉诈风险，协助限制账户并挽回损失。`
       },
       blackcard: {
-        title: "B. 充完黑卡秒封号 / 掉订阅 / 官方退全款但商家克扣差价",
+        title: "B. 充完黑卡秒封号 / 掉订阅 / 底层谷歌号停用 / 商家克扣退款",
         steps: [
-          { title: "第 1 步（第一时间保存官方邮件原文）", body: "打开绑定邮箱，把 OpenAI / Anthropic / Apple 发来的封号通知、Subscription Canceled 或 Refund Issued 邮件**完整截图并导出原文（含金额与日期）**——这是证明“官方已经全额退款”的核心铁证。" },
-          { title: "第 2 步（区分谁的支付方式，判断能不能自己退）", body: "• 如果是用你自己的 Apple ID 礼品卡 / Google Play / 本人外币卡付的：立刻登录 reportaproblem.apple.com 或发卡行发起争议/退款申诉。\n• 如果是用代充方的 Apple ID / U 卡代付的：官方退款只会原路退回代充方账户，**你无法绕过对方从官方拿到钱**，不要相信任何“付费代申诉解封”的骗子。" },
-          { title: "第 3 步（应对商家克扣差价，比如官退 850 只退 596）", body: "把官方退款邮件截图 + 交易前“质保/包退”承诺截图发给商家，明确要求按官方实退全额退赔；如对方拒绝或拉黑，立刻走支付平台交易投诉（附官方退款邮件证据），并在原引流平台发客观时间线避雷帖，提醒后续买家核验其售后信用。" },
-          { title: "⚠️ 重要提醒：止损主号数据", warn: true, body: "因黑卡拒付（Chargeback）被官方风控封禁的账号几乎无法解封。后续重要工作数据务必及时本地导出，不要在低价代充号上沉淀核心项目与长期记忆。" }
+          { title: "第 1 步（第一时间保存官方邮件原文 + 查清是不是谷歌号被停用）", body: "打开绑定邮箱，把 OpenAI / Anthropic / Apple 发来的封号通知、Subscription Canceled 或 Refund Issued 邮件完整截图并导出原文（含金额与日期）。注意：近期大量二手成品号登不上其实是底层批量注册的 Google 账号被停用，先确认报错来源。" },
+          { title: "第 2 步（区分谁的支付方式，判断能不能自己退）", body: "• 如果是用你自己的 Apple ID 礼品卡 / Google Play / 本人外币卡付的：立刻登录 reportaproblem.apple.com 或发卡行发起争议/退款申诉。\n• 如果是用代充方的 Apple ID / U 卡代付的：官方退款只会原路退回代充方账户，你无法绕过对方从官方拿到钱，不要相信任何“付费代申诉解封”的骗子。" },
+          { title: "第 3 步（应对商家克扣 20% 卡台费或差价）", body: "把官方退款邮件截图 + 交易前“质保/包退”承诺截图发给商家，明确要求按官方实退全额退赔；如对方拒绝或拉黑，立刻走支付平台交易投诉（附官方退款邮件证据），并在原引流平台发客观时间线避雷帖，提醒后续买家核验其售后信用。" },
+          { title: "⚠️ 重要提醒：止损主号数据", warn: true, body: "因黑卡拒付（Chargeback）被官方风控封禁的账号几乎无法解封。三年老号一旦翻车云端数据全失，后续重要工作数据务必及时本地导出，不要把主力号交给来源不明的低价代充。" }
         ],
         template: `【代充封号/克扣退款申诉与维权记录模板】\n1. 订单信息：[时间] 支付 ¥[金额] 购买 [Claude 5x / ChatGPT Pro] 代充。\n2. 封号与退款事实：使用仅 [N] 天后账号因支付渠道风控被官方封禁/取消订阅，官方邮件确认已全额原路退款至代充方支付渠道，但代充方单方面克扣 ¥[克扣金额]。\n3. 随附证据：支付账单截图、官方退款/取消订阅邮件原文、交易前售后承诺及克扣沟通记录。`
       },
       tg_usdt: {
-        title: "C. Telegram 私聊转 USDT / 口令红包，被秒删双向记录",
+        title: "C. Telegram 私聊转 USDT / 验号补尾款，被秒删双向记录",
         steps: [
-          { title: "第 1 步（立刻锁定 TG 数字 UID 与链上哈希）", body: "TG 用户名随时可改，但**数字 UID 改不了**。马上保存对方的数字 UID（如有旧转发消息可查）、所有关联群组/频道链接、以及你在交易所/钱包里的 **USDT 交易哈希（TxID）与对方 TRC20/ERC20 收款地址**。" },
-          { title: "第 2 步（认清链上不可逆，绝不交“链上追回费”）", body: "⚠️ 链上 USDT 一旦确认几乎无法逆向撤销。任何在推上私信你说“能通过智能合约/黑客手段冻结并追回 USDT，只需付一点 Gas 费或服务费”的，**100% 是二次诈骗**，立刻拉黑！" },
-          { title: "第 3 步（标记涉诈地址 + 固定跨平台马甲）", body: "将对方的收款钱包地址与 TxID 提交至 Tronscan / 链上风控标签平台，并在 X 或社区公开曝光贴中保留**客观时间线 + TxID + 涉诈地址 + 关联卡网域名**，让其他人在 SubGuard 或搜索中能直接搜到，切断同一套马甲继续行骗。" }
+          { title: "第 1 步（立刻锁定 TG 数字 UID 与链上哈希）", body: "TG 用户名随时可改，但数字 UID 改不了。马上保存对方的数字 UID（如有旧转发消息可查）、所有关联群组/频道链接、币安 UID（如有）、以及你在交易所/钱包里的 USDT 交易哈希（TxID）与对方 TRC20/ERC20 收款地址。" },
+          { title: "第 2 步（认清链上不可逆，绝不交“链上追回费”或“补齐尾款才发号”）", warn: true, body: "链上 USDT 一旦确认几乎无法逆向撤销。如果骗子收了 20U 定金验号后一直催你补齐剩下尾款才交号，立刻停手不要再追加一分钱！任何私信称能“黑客追回 USDT”的 100% 是二次诈骗。" },
+          { title: "第 3 步（标记涉诈地址 + 固定跨平台马甲）", body: "将对方的收款钱包地址与 TxID 提交至 Tronscan / 链上风控标签平台，并在 X 或社区公开曝光贴中保留客观时间线 + TxID + 涉诈地址 + 关联卡网域名，切断同一套马甲继续行骗。" }
         ],
-        template: `【TG/USDT 异常交易客观记录（脱敏版）】\n- 交易时间：[时间]\n- 损失金额：[金额] USDT\n- 对方收款地址（TRC20/ERC20）：[钱包地址]\n- 链上交易哈希（TxID）：[TxID]\n- 关联标识：TG 频道/客服 [ID] · 关联域名 [域名]\n- 客观经过：付款后对方未交付约定服务并删除双向聊天记录。以上信息附链上公开哈希供交叉核验。`
+        template: `【TG/USDT 异常交易客观记录（脱敏版）】\n- 交易时间：[时间]\n- 损失金额：[金额] USDT\n- 对方收款地址/币安UID：[地址或UID]\n- 链上交易哈希（TxID）：[TxID]\n- 关联标识：TG 频道/客服 [ID] · 关联域名 [域名]\n- 客观经过：付款后对方未交付约定服务并删除双向聊天记录。以上信息附链上公开哈希供交叉核验。`
       },
       merchant_triangle: {
-        title: "D. 我是正规代充 / 发卡站商家：遭「二维码三角诈骗」被投诉封支付宝",
+        title: "D. 我是卡网 / 代充商家：遭「凌晨三角洗钱」被受害者投诉封支付宝",
         steps: [
-          { title: "第 1 步（60 秒内立刻止血！）", body: "马上停掉高客单商品（如 ≥¥300 卡密）的全自动秒发！立刻切到本页 Tab 4，把你的裸收款码合成**带红黑大字反三角诈骗警示 + 动态转账备注口令**的水印图，并把收款码有效期压缩到 90 秒，防止骗子继续拿你的码去骗外部路人。" },
-          { title: "第 2 步（导出后台证据链，证明自己也是受害商户）", body: "立刻导出涉案订单的完整后台日志：下单 IP、下单时间戳、收货邮箱（重点留意批量 iCloud/临时邮箱）、二维码生成时间与实际支付宝到账时间差（QR-to-Pay 往往超过 2～5 分钟）、以及卡密被自动核销/提走的记录。" },
-          { title: "第 3 步（通过官方投诉通道联系受害路人原路退赔拿谅解）", body: "在支付宝投诉处理页主动说明情况：你和扫码路人都是骗子「借壳跑分」的受害者。优先通过支付宝**官方原路退回通道**退赔受害路人款项（千万别私下再转给陌生第三人，防二次套路！），请对方在平台确认撤诉/已解决，再提交商户无辜卷入三角诈骗说明申请解封。" },
-          { title: "第 4 步（封堵后续风控）", body: "把涉案下单 IP、收货邮箱前缀、已核销卡密记录拉黑，后续凡遇到「1 小时内同源连下多单却来自不同实名支付宝」或「未按要求填写动态口令备注」的订单，一律挂起人工核验后再发卡。" }
+          { title: "第 1 步（60 秒内立刻止血：落地 7 条防洗钱军规！）", body: "马上对 Pro / 5x / 20x 一律停发自动卡密（改人工/直充）！把付款码有效期压缩到 10～30 秒、强制校验下单 IP 与付款 IP/网络一致性（不一致直接拦截）、切到本页 Tab 4 生成带“陪玩/公户验证不扣钱即诈骗”红黑大字的防借壳收款图。" },
+          { title: "第 2 步（导出后台证据链，证明自己也是受害商户）", body: "立刻导出涉案订单的完整后台日志：下单 IP、付款 IP 差异、下单时间戳（重点标记凌晨 0–6 点集中涌入的大额陌生单）、收货邮箱、二维码生成到实际到账时间差、以及卡密被自动核销/提走的记录。" },
+          { title: "第 3 步（退款严格只做原路退回，第一时间保住收款渠道）", body: "在支付宝/微信官方投诉通道主动联系受害路人，说明双方都是骗子“借壳套码”的受害者。严格只做原路退回给受害者本人（绝不退到骗子指定的第三方账户！），取得撤诉谅解后提交商户无辜卷入三角诈骗说明申请解封，并同步向 OpenAI / 支付渠道申诉卡密止损。" },
+          { title: "第 4 步（补齐自动化拦截防线）", body: "设置同一终端及 IP 当天最高限额；同一设备/IP 当天连续 3 笔未付款订单立刻临时封禁，推送飞书告警由人工核实后再解封放行；新代理/新分站加单日限额与冷却期；私域交易重点警惕主动索要卡密的陌生客户。" }
         ],
-        template: `【商户无辜卷入第三方三角诈骗解封申诉说明（模板）】\n1. 经营说明：本商户正常销售数字订阅与工具服务，从未从事任何陪玩、兼职刷单或诱导转账行为。\n2. 涉案经过：经排查网站后台日志，系不法分子在本人站点下单高客单卡密获取收款码后，转手冒用该码诱导外部受害付款人扫码支付，并骗取本站自动交付的数字卡密（本商户同样蒙受货损）。\n3. 积极处置：收到投诉后已第一时间关停自动秒发、给收款码加装防借壳反诈警示水印与动态口令，并已通过官方通道向实际受害付款人完成原路退赔。\n4. 随附证据：涉案订单后台 IP/时间线/卡密核销日志、已升级防借壳收款页截图、原路退赔凭证。恳请平台核实解除账户限制。`
+        template: `【商户无辜卷入第三方三角诈骗解封申诉说明（模板）】\n1. 经营说明：本商户正常销售数字订阅与工具服务，从未从事任何陪玩、兼职刷单或诱导转账行为。\n2. 涉案经过：经排查网站后台日志，系不法分子在凌晨向本站下单高客单卡密获取收款码后，冒用该码诱导外部受害付款人扫码支付，并骗取本站自动交付的数字卡密（本商户同样蒙受严重货损）。\n3. 积极处置：收到投诉后已第一时间对高额档位停发自动卡密、将付款码有效期压缩至 30 秒并上线下单/付款 IP 一致性校验与连续未付封禁，且已通过官方通道向实际受害付款人完成原路退赔。\n4. 随附证据：涉案订单后台 IP/时间线/卡密核销日志、已升级防借壳风控页面截图、原路退赔凭证。恳请平台核实解除账户限制。`
+      },
+      self_subscribe: {
+        title: "E. 彻底告别黑心代充：国内合规自充 3 步避坑路线（2026 年 12 月实测）",
+        steps: [
+          { title: "第 1 步（选一张零门槛、免货币转换费的国内合规实体卡）", body: "近期 X 上大量开发者实测稳定方案：招商银行「万事达人民币 IC 借记卡（普卡，卡号 534293 开头，二类户/满 16 岁可申、0 年费、0 货转费）」或「招行 VISA 全币种国际信用卡」。激活后第一时间在银行 App 打开境外线上交易并设置单笔安全限额（如 $50 防盗刷）。" },
+          { title: "第 2 步（核心避坑：绝不要在 ChatGPT / Claude 网页端直接输入国内卡号硬刷！）", warn: true, body: "网页端 Stripe 支付风控会按发卡行归属地（CN BIN）直接拒付甚至触发账号风控。切勿反复拿大陆卡在网页端硬试！" },
+          { title: "第 3 步（走原生应用商店支付网关中转，100% 自己掌控账单与退款）", body: "• 安卓路线（最省心）：将 Google 账号设为美区/港区（配真实免税州如俄勒冈账单地址），在 pay.google.com 绑定招行卡，挂干净节点在官方 ChatGPT / Gemini App 内调起 Google Play 内购订阅。\n• 苹果路线：港区 Apple ID 可直接绑定已支持 Apple Pay 的招行卡；美区 Apple ID 可用招行卡在美亚或 Apple 官网购买官方数字礼品卡（Digital Gift Card），充入余额后 App 内自动扣款。" }
+        ],
+        template: `【个人合规自充自查清单】\n✅ 卡片：招行万事达人民币 IC 借记卡 (534293) 或招行 VISA 全币种卡（已设单笔限额防盗刷）\n✅ 路由：不走网页端 Stripe 硬刷 → 走安卓 Google Play 内购 / 港区 Apple Pay / 美区官方数字礼品卡\n✅ 账户隔离：日常 AI 订阅卡与大额存款主卡严格隔离；不交主号密码与 Session Token 给陌生第三方。`
       }
     };
 
@@ -784,16 +805,26 @@
     document.querySelectorAll("[data-preset]").forEach(btn => {
       btn.addEventListener("click", () => {
         const p = btn.dataset.preset;
-        if (p === "pig") {
+        if (p === "pro500") {
+          document.getElementById("bSeller").value = "@pro500_clearance_demo";
+          document.getElementById("bProduct").value = "chatgpt-pro-500";
+          document.getElementById("bPrice").value = "299";
+          document.getElementById("bChat").value = "清库存急出 ChatGPT Pro 500 成品号！8倍速满配额，25天有效只要 299 元，趁官方还没封洞抓紧上车，发卡网自动发货不退不换！";
+        } else if (p === "escort") {
+          document.getElementById("bSeller").value = "假冒电竞陪玩客服";
+          document.getElementById("bProduct").value = "custom";
+          document.getElementById("bPrice").value = "1450";
+          document.getElementById("bChat").value = "你在电竞陪玩平台老板续单发生异常，现在加客服处理，扫我们公户二维码验证不会扣你的钱，付完款系统会自动把钱全部原路转回来！";
+        } else if (p === "pig") {
           document.getElementById("bSeller").value = "@example_pro_vendor";
           document.getElementById("bProduct").value = "chatgpt-pro";
           document.getElementById("bPrice").value = "635";
           document.getElementById("bChat").value = "哥，刚才先买那笔20刀是不是秒到？现在内部渠道GPT Pro只要635一个月，名额就剩两个了，直接微信转我或者口令红包，不用走平台，秒开！";
         } else if (p === "tg") {
           document.getElementById("bSeller").value = "example-faka.com";
-          document.getElementById("bProduct").value = "chatgpt-plus";
-          document.getElementById("bPrice").value = "88";
-          document.getElementById("bChat").value = "加我TG大群客服拿卡密，发卡网自动发货，支持USDT直转，半价美区成品号永久稳定，如果风控交个验号费就能解冻。";
+          document.getElementById("bProduct").value = "claude-pro";
+          document.getElementById("bPrice").value = "150";
+          document.getElementById("bChat").value = "加我TG大群客服拿成品号，总价26U，先按币安UID转20U验号再补齐剩下6U尾款，如果不补齐不交号也不退款。";
         } else {
           document.getElementById("bSeller").value = "";
           document.getElementById("bProduct").value = "chatgpt-plus";
@@ -1060,43 +1091,61 @@
     function renderMerchant() {
       const amount = parseFloat(document.getElementById("mAmount").value) || 0;
       const latency = parseInt(document.getElementById("mLatency").value, 10) || 0;
-      const orders1h = parseInt(document.getElementById("mOrders1h").value, 10) || 1;
+      const unpaid = parseInt(document.getElementById("mUnpaid").value, 10) || 0;
       const payers = parseInt(document.getElementById("mPayers").value, 10) || 1;
       const domain = document.getElementById("mDomain").value.trim().toLowerCase();
-      const first = document.getElementById("mFirst").checked;
-      const auto = document.getElementById("mAuto").checked;
+      const ipMismatch = document.getElementById("mIpMismatch").checked;
+      const proCdk = document.getElementById("mProCdk").checked;
+      const lateNight = document.getElementById("mLateNight").checked;
       let score = 0; const sigs = [];
-      if (latency >= 180) { score += 32; sigs.push(`生码到付款耗时 ${latency} 秒（≥180s），高度符合截码转给外部路人的延迟特征。`); }
-      else if (latency >= 90) { score += 16; sigs.push(`生码到付款耗时 ${latency} 秒，高于正常自付。`); }
-      if (payers >= 2 && orders1h >= 2) { score += 38; sigs.push(`1 小时内 ${orders1h} 笔关联订单出现 ${payers} 个不同实名付款人（典型同源异付三角跑分）。`); }
-      if (first && amount >= 500) { score += 20; sigs.push(`首次下单新客达 ¥${amount}，高价值卡密风险极高。`); }
-      if (auto && amount >= 300) { score += 15; sigs.push("高客单开启全自动秒发，建议改为 ≥¥300 挂起人工核验备注。"); }
-      if (["icloud.com", "tempmail.com", "guerrillamail.com", "10minutemail.com"].includes(domain)) { score += 10; sigs.push(`收货邮箱域（${domain}）易批量生成别名。`); }
+      if (ipMismatch) { score += 40; sigs.push("【硬拦截】下单 IP 与付款 IP/网络环境不一致——高度疑似骗子把收款码转给异地受害者扫，建议直接拒绝付款。"); }
+      if (unpaid >= 3) { score += 35; sigs.push(`同终端/IP 当天已连续 ${unpaid} 笔未付款订单（≥3 笔）——触发临时封禁并推送飞书告警，须人工核实解封放行。`); }
+      if (latency >= 120) { score += 32; sigs.push(`生码到付款耗时 ${latency} 秒（远超 30 秒红线），高度符合截图转给外部路人的延迟特征。`); }
+      else if (latency > 30) { score += 20; sigs.push(`生码到付款耗时 ${latency} 秒（超过 30 秒防转发窗口），建议把付款码有效期压至 10～30 秒。`); }
+      if (payers >= 2) { score += 38; sigs.push(`1 小时内关联订单出现 ${payers} 个不同实名付款人（典型同源异付三角洗钱）。`); }
+      if (proCdk) { score += 28; sigs.push("Pro / 5x / 20x 等高额档位要求自动发卡密——按行业实战红线，高额档位一律不发自动卡密，改人工核验/直充。"); }
+      if (lateNight && amount >= 300) { score += 16; sigs.push(`凌晨 00:00–06:00 出现 ¥${amount} 陌生大额订单（近期多起万元级卡网盗刷集中发生在凌晨 2–4 点）。`); }
+      if (["icloud.com", "tempmail.com", "guerrillamail.com", "10minutemail.com"].includes(domain)) { score += 10; sigs.push(`收货邮箱域（${domain}）易批量生成别名，建议纳入同日限额监控。`); }
       score = Math.min(score, 100);
-      let level = "GREEN", badge = "GREEN · ALLOW", advice = "常规放行：建议给收款码套上防借壳水印并限制 90 秒有效。";
-      if (score >= 65) { level = "RED"; badge = "RED · BLOCK_REFUND"; advice = "高危三角诈骗单：立刻暂停发卡，人工核验付款人本人意图；无法核实建议原路退回。"; }
-      else if (score >= 35) { level = "YELLOW"; badge = "YELLOW · HOLD_VERIFY"; advice = "中危挂起：关闭秒发，核对支付宝账单与动态口令备注后再发卡。"; }
+      let level = "GREEN", badge = "GREEN · ALLOW_WITH_30S_QR", advice = "常规放行：保持 30 秒付款码有效期、下单/付款 IP 一致性校验与同设备单日限额。";
+      if (score >= 65) { level = "RED"; badge = "RED · BLOCK_AND_ORIGINAL_REFUND"; advice = "高危三角洗钱单：立刻停发自动卡密 → 临时封禁并推送飞书人工告警 → 严守「退款只做原路退回」，切勿退给第三方！"; }
+      else if (score >= 35) { level = "YELLOW"; badge = "YELLOW · HOLD_MANUAL_REVIEW"; advice = "中危挂起：暂停秒发，私域警惕主动索要卡密客户，核对同网络付款与动态口令备注后再放行。"; }
       document.getElementById("merchantVerdict").className = "verdict-box " + level;
       document.getElementById("merchantBadge").textContent = badge;
       document.getElementById("merchantScore").textContent = `${score} / 100`;
       document.getElementById("merchantAdvice").textContent = advice;
-      document.getElementById("merchantSignals").innerHTML = sigs.length ? sigs.map(s => `<li>${s}</li>`).join("") : "<li>未命中明显三角诈骗异常信号。</li>";
+      document.getElementById("merchantSignals").innerHTML = sigs.length ? sigs.map(s => `<li>${s}</li>`).join("") : "<li>未命中明显三角洗钱异常信号。</li>";
     }
-    ["mAmount", "mLatency", "mOrders1h", "mPayers", "mDomain", "mFirst", "mAuto"].forEach(id => {
+    ["mAmount", "mLatency", "mUnpaid", "mPayers", "mDomain", "mIpMismatch", "mProCdk", "mLateNight"].forEach(id => {
       document.getElementById(id).addEventListener("input", renderMerchant);
       document.getElementById(id).addEventListener("change", renderMerchant);
     });
     document.querySelectorAll("[data-mpreset]").forEach(btn => btn.addEventListener("click", () => {
       const tri = btn.dataset.mpreset === "triangle";
       document.getElementById("mAmount").value = tri ? "1450" : "168";
-      document.getElementById("mLatency").value = tri ? "260" : "22";
-      document.getElementById("mOrders1h").value = tri ? "5" : "1";
-      document.getElementById("mPayers").value = tri ? "4" : "1";
+      document.getElementById("mLatency").value = tri ? "145" : "18";
+      document.getElementById("mUnpaid").value = tri ? "3" : "0";
+      document.getElementById("mPayers").value = tri ? "3" : "1";
       document.getElementById("mDomain").value = tri ? "icloud.com" : "gmail.com";
-      document.getElementById("mFirst").checked = tri;
-      document.getElementById("mAuto").checked = tri;
+      document.getElementById("mIpMismatch").checked = tri;
+      document.getElementById("mProCdk").checked = tri;
+      document.getElementById("mLateNight").checked = tri;
       renderMerchant();
     }));
+    document.getElementById("copyAmlChecklist").addEventListener("click", async () => {
+      const text = [
+        "【AI 卡网 / 代充站长 7 条防洗钱军规（2026-11 实战版）】",
+        "1. 退款只做原路退回（绝不退到骗子指定的第三方账户）；",
+        "2. Pro / 5x / 20x 等高额档位一律不发自动卡密（改人工核验/直充）；",
+        "3. 检测下单 IP 和付款 IP/网络一致性（不一致直接拦截不让付）；",
+        "4. 私域订单重点警惕主动索要卡密的陌生客户；",
+        "5. 设置同一终端及 IP 环境设备当天最高限额（新客/新代理加冷却期）；",
+        "6. 当天连续 3 笔未付款订单自动临时封禁，并推送飞书提醒，需联系人工解封放行；",
+        "7. 设置付款码有效时间 10–30 秒，并叠加防借壳红黑警示水印。"
+      ].join("\n");
+      await navigator.clipboard.writeText(text);
+      showToast("已复制 7 条防洗钱军规清单");
+    });
 
     // Taku submissions
     let pendingTipReqId = null;
